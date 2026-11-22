@@ -163,7 +163,7 @@
     </div>
   </div>
 
-  <!-- 연동된 시트 보호 비밀번호 모달 (비밀번호: 6026) -->
+  <!-- 연동된 시트 보호 비밀번호 설정 (비밀번호: 6026) -->
   <div id="password-modal" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
     <div id="password-modal-card" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-rose-200 animate-pop text-center">
       <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center" id="password-modal-mascot"></div>
@@ -426,7 +426,7 @@
               <tr class="bg-amber-50/90 text-slate-700 text-xs sm:text-sm border-b border-amber-200">
                 <th class="py-3 px-3.5 font-bold">번호</th>
                 <th class="py-3 px-3.5 font-bold">👼 수호천사 (보내는 친구)</th>
-                <th class="py-3 px-3.5 font-bold">🐾 비밀 별명</th>
+                <th class="py-3 px-3.5 font-bold">🐾 비밀 친구</th>
                 <th class="py-3 px-3.5 font-bold">🎯 마니또 대상 (받는 친구)</th>
                 <th class="py-3 px-3.5 font-bold text-center">뽑기 상태</th>
                 <th class="py-3 px-3.5 font-bold text-center">개별 관리</th>
@@ -550,7 +550,7 @@
           </button>
         </div>
 
-        <!-- Step B: 뽑기 결과 카드 (비밀 별명 + 1.5초 살짝 보기 카운트다운) -->
+        <!-- Step B: 뽑기 결과 카드 (비밀 친구 + 1.5초 살짝 보기 카운트다운) -->
         <div id="student-result-stage" class="hidden space-y-5 animate-pop">
           <div class="flex flex-col items-center">
             <div class="flex items-center gap-2 bg-amber-100 border border-amber-300 px-3.5 py-1.5 rounded-full">
@@ -573,7 +573,7 @@
             </div>
           </div>
 
-          <!-- 비밀 별명 카드 + 1.5초 살짝 보기 -->
+          <!-- 비밀 친구 카드 + 1.5초 살짝 보기 -->
           <div class="relative rounded-3xl p-7 sm:p-8 bg-gradient-to-br from-amber-100 via-rose-100 to-sky-100 border-4 border-amber-300 shadow-lg flex flex-col items-center justify-center min-h-[205px] overflow-hidden">
             <div id="nickname-display-layer" class="nickname-clear transition-all duration-200 flex flex-col items-center">
               <div id="res-target-emoji" class="text-6xl sm:text-7xl mb-3 drop-shadow-xs">🌻</div>
@@ -619,7 +619,7 @@
               <span>수호천사 별자리 활동기록판 & PDF 내보내기</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-              비밀 유지를 위해 <b>수호천사 이름</b>과 <b>비밀 별명</b>만 인쇄되며, 착한 일을 할 때마다 별을 하나씩 색칠해요!
+              비밀 유지를 위해 <b>수호천사 이름</b>과 <b>비밀 친구</b>만 인쇄되며, 착한 일을 할 때마다 별을 하나씩 색칠해요!
             </p>
           </div>
 
@@ -726,7 +726,7 @@
   ========================================================== -->
   <script>
     // ---------------------------------------------------------
-    // 1. 전역 상수, 상태 객체, 비밀 별명 40종, 별자리 3종 데이터
+    // 1. 전역 상수, 상태 객체, 비밀 친구 40종, 별자리 3종 데이터
     // ---------------------------------------------------------
     const GLOBAL_SHEET_STORAGE_KEY = "manito_angel_global_sheet_url_v1";
     const SHEET_PROTECT_PASSWORD = "6026";
@@ -2434,7 +2434,7 @@
                     수호천사 이름: <span class="text-rose-600">${escapeHtml(item.angel)}</span>
                   </div>
                   <div class="text-xs font-bold text-slate-600 bg-sky-50 px-3 py-1 rounded-xl border border-sky-200">
-                    내 비밀 별명: <span>${escapeHtml(item.emoji)} ${escapeHtml(item.nickname)}</span>
+                    내 비밀 친구: <span>${escapeHtml(item.emoji)} ${escapeHtml(item.nickname)}</span>
                   </div>
                 </div>
               </div>
@@ -2671,7 +2671,7 @@
       ctx.fillStyle = "#1E293B";
       ctx.fillText("수호천사 별자리 활동기록판", 156, 106);
 
-      // 우측 이름 & 비밀 별명 박스
+      // 우측 이름 & 비밀 친구 박스
       const angelLabel = `수호천사 이름: ${item.angel}`;
       ctx.font = `700 23px ${bodyFont}`;
       const rightBoxW = Math.max(330, Math.min(440, ctx.measureText(`${item.emoji || "👼"} ${item.nickname}`).width + 190));
@@ -2697,8 +2697,8 @@
       ctx.stroke();
       ctx.font = `700 21px ${bodyFont}`;
       ctx.fillStyle = "#475569";
-      ctx.fillText("내 비밀 별명: ", rightBoxX + 18, 109);
-      const prefixW2 = ctx.measureText("내 비밀 별명: ").width;
+      ctx.fillText("내 비밀 친구: ", rightBoxX + 18, 109);
+      const prefixW2 = ctx.measureText("내 비밀 친구: ").width;
       ctx.fillStyle = "#0369A1";
       ctx.fillText(`${item.emoji || "👼"} ${item.nickname || ""}`, rightBoxX + 18 + prefixW2, 109);
 
