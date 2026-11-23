@@ -396,16 +396,16 @@
         </div>
       </div>
 
-      <!-- Step 3: 실시간 배정 현황표 -->
+<!-- Step 3: 실시간 배정 현황표 -->
       <div class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-amber-100">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="font-cute text-xl sm:text-2xl text-slate-800 flex items-center gap-2">
               <span>📋</span>
               <span>3단계: 실시간 수호천사 배정 현황표</span>
             </h3>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              교실 화면에 띄울 때는 <b>대상 이름 가리기</b>를 켜두면 마니또 대상이 안전하게 숨겨져요!
+              기본으로 대상 이름이 가려져 있으며, 친구별로 <b>[👁️ 확인]</b> 버튼을 눌러 개별 확인할 수 있어요!
             </p>
           </div>
 
@@ -413,20 +413,44 @@
             <span id="progress-counter" class="text-xs sm:text-sm font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
               뽑기 완료: 0 / 0명
             </span>
-            <button type="button" id="secret-toggle-btn" onclick="toggleHostSecretMode()" class="btn-jelly px-3.5 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-xs">
-              <span id="secret-toggle-icon">🙈</span>
-              <span id="secret-toggle-text">대상 이름 가리기</span>
+            <button type="button" id="secret-toggle-btn" onclick="toggleHostSecretMode()" class="btn-jelly px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-xs">
+              <span id="secret-toggle-icon">👀</span>
+              <span id="secret-toggle-text">대상 이름 보이기</span>
+            </button>
+            <button type="button" id="host-table-collapse-btn" onclick="toggleHostTableCollapse()" class="btn-jelly px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold text-xs sm:text-sm flex items-center gap-1">
+              <span id="host-table-collapse-icon">🔼</span>
+              <span id="host-table-collapse-text">표 접기</span>
             </button>
           </div>
         </div>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <!-- 전체 대상 이름 공개 경고 배너 -->
+        <div id="reveal-warning-banner" class="hidden mt-4 p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop">
+          <div class="flex items-center gap-2.5 text-rose-800">
+            <span class="text-2xl shrink-0">🚨</span>
+            <div>
+              <p class="font-cute text-base sm:text-lg text-rose-700">아이들에게 마니또가 공개될 수 있습니다.</p>
+              <p class="text-xs text-rose-600">교실 TV·모니터 화면이 아이들에게 보이지 않는지 확인해 주세요 뀽!</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+            <button type="button" onclick="cancelRevealAllTargets()" class="btn-jelly flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm">
+              취소 (보여주지 않음)
+            </button>
+            <button type="button" onclick="confirmRevealAllTargets()" class="btn-jelly flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs sm:text-sm shadow-xs">
+              보기 (이름을 보여줌)
+            </button>
+          </div>
+        </div>
+
+        <!-- 접기/펼치기 본문 영역 -->
+        <div id="host-table-collapsible-body" class="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-amber-50/90 text-slate-700 text-xs sm:text-sm border-b border-amber-200">
                 <th class="py-3 px-3.5 font-bold">번호</th>
                 <th class="py-3 px-3.5 font-bold">👼 수호천사 (보내는 친구)</th>
-                <th class="py-3 px-3.5 font-bold">🐾 비밀 친구</th>
+                <th class="py-3 px-3.5 font-bold">🐾 비밀 별명</th>
                 <th class="py-3 px-3.5 font-bold">🎯 마니또 대상 (받는 친구)</th>
                 <th class="py-3 px-3.5 font-bold text-center">뽑기 상태</th>
                 <th class="py-3 px-3.5 font-bold text-center">개별 관리</th>
@@ -742,7 +766,9 @@
       isSoundEnabled: true,
       currentTab: "host",
       isStudentLockedMode: false,
-      hostSecretMode: false,
+      hostSecretMode: true,
+      isHostTableCollapsed: false,
+      revealedStudentSet: {},
       isSpinning: false,
       selectedStudentName: "",
       deviceLockedStudent: "",
@@ -1100,6 +1126,10 @@
         } else if (type === "peek") {
           playTone(740, 0, 0.14, "sine", 0.1);
           playTone(987.77, 0.07, 0.18, "sine", 0.1);
+       } else if (type === "warning") {
+          playTone(880, 0, 0.14, "triangle", 0.16);
+          playTone(622.25, 0.15, 0.22, "triangle", 0.16);
+          playTone(880, 0.34, 0.18, "triangle", 0.16);
         } else if (type === "error") {
           playTone(260, 0, 0.16, "sawtooth", 0.08);
           playTone(210, 0.12, 0.22, "sawtooth", 0.08);
@@ -1692,16 +1722,75 @@
       showToast(`[${angelName}] 친구가 다시 돌림판을 돌릴 수 있어요 뀽!`, "🔄");
     };
 
-    window.toggleHostSecretMode = function() {
-      state.hostSecretMode = !state.hostSecretMode;
+window.toggleHostTableCollapse = function() {
+      state.isHostTableCollapsed = !state.isHostTableCollapsed;
+      const body = document.getElementById("host-table-collapsible-body");
+      const icon = document.getElementById("host-table-collapse-icon");
+      const text = document.getElementById("host-table-collapse-text");
+      if (body) {
+        if (state.isHostTableCollapsed) body.classList.add("hidden");
+        else body.classList.remove("hidden");
+      }
+      if (icon) icon.textContent = state.isHostTableCollapsed ? "🔽" : "🔼";
+      if (text) text.textContent = state.isHostTableCollapsed ? "표 펼치기" : "표 접기";
+    };
+
+    function updateSecretToggleButtonUI() {
+      const btn = document.getElementById("secret-toggle-btn");
       const icon = document.getElementById("secret-toggle-icon");
       const text = document.getElementById("secret-toggle-text");
       if (icon) icon.textContent = state.hostSecretMode ? "👀" : "🙈";
       if (text) text.textContent = state.hostSecretMode ? "대상 이름 보이기" : "대상 이름 가리기";
+      if (btn) {
+        btn.className = state.hostSecretMode
+          ? "btn-jelly px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-xs"
+          : "btn-jelly px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-xs";
+      }
+    }
+
+        window.toggleHostSecretMode = function() {
+        if (state.hostSecretMode) {
+        if (state.isHostTableCollapsed) {
+          toggleHostTableCollapse();
+        }
+        playSoundEffect("warning");
+        const banner = document.getElementById("reveal-warning-banner");
+        if (banner) banner.classList.remove("hidden");
+      } else {
+        state.hostSecretMode = true;
+        state.revealedStudentSet = {};
+        const banner = document.getElementById("reveal-warning-banner");
+        if (banner) banner.classList.add("hidden");
+        updateSecretToggleButtonUI();
+        renderHostTable();
+        showToast("모든 마니또 대상 이름이 가려졌어요 뀽!", "🙈");
+      }
+    };
+
+    window.cancelRevealAllTargets = function() {
+      const banner = document.getElementById("reveal-warning-banner");
+      if (banner) banner.classList.add("hidden");
+      state.hostSecretMode = true;
+      updateSecretToggleButtonUI();
+      showToast("대상 이름을 계속 숨김 상태로 유지합니다.", "🛡️");
+    };
+
+    window.confirmRevealAllTargets = function() {
+      const banner = document.getElementById("reveal-warning-banner");
+      if (banner) banner.classList.add("hidden");
+      state.hostSecretMode = false;
+      updateSecretToggleButtonUI();
+      renderHostTable();
+      showToast("전체 마니또 대상 이름이 표시됩니다.", "👀");
+    };
+
+    window.toggleSingleTargetReveal = function(angelName) {
+      state.revealedStudentSet[angelName] = !state.revealedStudentSet[angelName];
       renderHostTable();
     };
 
     function renderHostTable() {
+      updateSecretToggleButtonUI();
       const tbody = document.getElementById("host-table-body");
       const counter = document.getElementById("progress-counter");
       const roundBadge = document.getElementById("draw-round-badge");
@@ -1713,6 +1802,7 @@
 
       if (!tbody) return;
       if (total === 0) {
+        state.revealedStudentSet = {};
         tbody.innerHTML = `
           <tr>
             <td colspan="6" class="py-10 text-center text-slate-400 text-sm">
@@ -1724,7 +1814,30 @@
 
       tbody.innerHTML = state.assignments
         .map((item, idx) => {
-          const maskedTarget = state.hostSecretMode ? "🤫 비밀 가림" : escapeHtml(item.target);
+          const safeAngelArg = escapeHtml(item.angel.replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+          const isIndividuallyRevealed = Boolean(state.revealedStudentSet[item.angel]);
+
+          let targetCellHtml = "";
+          if (!state.hostSecretMode) {
+            targetCellHtml = `<span class="font-bold text-rose-600">${escapeHtml(item.target)}</span>`;
+          } else if (isIndividuallyRevealed) {
+            targetCellHtml = `
+              <div class="inline-flex items-center gap-2">
+                <span class="font-bold text-rose-600">${escapeHtml(item.target)}</span>
+                <button type="button" onclick="toggleSingleTargetReveal('${safeAngelArg}')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold border border-slate-200">
+                  🙈 숨김
+                </button>
+              </div>`;
+          } else {
+            targetCellHtml = `
+              <div class="inline-flex items-center gap-2">
+                <span class="text-slate-400 italic text-xs">🤫 비밀 가림</span>
+                <button type="button" onclick="toggleSingleTargetReveal('${safeAngelArg}')" class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200">
+                  👁️ 확인
+                </button>
+              </div>`;
+          }
+
           const statusBadge = item.drawn
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">✅ 완료</span>`
             : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">⏳ 대기</span>`;
@@ -1739,14 +1852,14 @@
                   <span>${escapeHtml(item.nickname)}</span>
                 </span>
               </td>
-              <td class="py-3 px-3.5 font-bold ${state.hostSecretMode ? "text-slate-400 italic text-xs" : "text-rose-600"}">
-                ${maskedTarget}
+              <td class="py-3 px-3.5">
+                ${targetCellHtml}
               </td>
               <td class="py-3 px-3.5 text-center">${statusBadge}</td>
               <td class="py-3 px-3.5 text-center">
                 <button
                   type="button"
-                  onclick="resetSingleStudentSpin('${escapeHtml(item.angel)}')"
+                  onclick="resetSingleStudentSpin('${safeAngelArg}')"
                   ${item.drawn ? "" : "disabled"}
                   class="px-2.5 py-1 rounded-lg text-xs font-bold ${
                     item.drawn
