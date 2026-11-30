@@ -162,6 +162,13 @@
         </span>
         <button
           type="button"
+          onclick="toggleSheetSyncPanel(true)"
+          class="btn-jelly text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200"
+        >
+          ☁️ 시트 연동 설정
+        </button>
+        <button
+          type="button"
           id="sound-toggle-btn"
           onclick="toggleSound()"
           class="btn-jelly text-xs font-bold px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200"
@@ -251,9 +258,9 @@
           <div class="w-full mt-3 space-y-2">
             <div class="flex gap-2">
               <button type="button" onclick="copyStudentInviteLink()" class="btn-jelly flex-1 py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm shadow-xs">🔗 학생용 초대 링크 복사</button>
-              <button type="button" onclick="toggleSheetSyncPanel()" class="btn-jelly py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">☁️ 시트 연동</button>
+              <button type="button" onclick="toggleSheetSyncPanel()" class="btn-jelly py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs">☁️ 구글 시트 연동</button>
             </div>
-            <p class="text-[11px] text-slate-400">※ 로컬 파일(<code>file://</code>)로 열었을 때는 <b>이 기기에서 함께 돌리기</b>를 이용해 주세요.</p>
+            <p class="text-[11px] text-slate-400">※ 여러 기기 동시 접속·영구 저장은 <b>[☁️ 구글 시트 연동]</b>을 눌러 연결해 주세요!</p>
           </div>
         </div>
       </div>
@@ -270,6 +277,15 @@
             </p>
           </div>
           <button type="button" onclick="toggleSheetSyncPanel()" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-2">✕</button>
+        </div>
+
+        <div class="bg-indigo-50/80 rounded-2xl p-3.5 border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-indigo-950">
+          <div class="leading-relaxed">
+            <b>📌 초간단 3단계 연결법:</b> ① 구글 시트 &gt; <b>확장 프로그램 &gt; Apps Script</b>에 백엔드 코드 붙여넣기 ➔ ② <b>배포 &gt; 새 배포(웹 앱 · 액세스: 모든 사용자)</b> ➔ ③ 발급된 <code>/exec</code> 주소를 아래에 붙여넣고 저장!
+          </div>
+          <button type="button" onclick="copyAppsScriptBackendCode()" class="btn-jelly px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-xs shrink-0 shadow-2xs">
+            📋 Apps Script 백엔드 코드(Code.gs) 복사
+          </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -628,97 +644,97 @@
             <div>
               <h3 class="font-cute text-2xl text-slate-800">🏆 우리 반 마니또 탐정 게임 최종 승자 발표!</h3>
               <p class="text-xs sm:text-sm text-slate-500 mt-0.5">두 가지 게임에서 각각 <b>3명씩(공동 순위 포함)</b> 선발하고, <b>활동 수행률 우수 천사</b>에게 작은 상품을 수여해요!</p>
-            </div>
-            <div class="flex items-center gap-2 bg-emerald-50 px-3.5 py-2 rounded-2xl border border-emerald-200 shrink-0">
-              <label for="det-prize-cutoff" class="text-xs font-bold text-emerald-900">🎁 작은 상품 기준 수행률:</label>
-              <input id="det-prize-cutoff" type="number" min="0" max="100" value="80" onchange="renderDetectiveWinners()" class="w-16 px-2 py-1 rounded-lg border border-emerald-300 bg-white text-center font-bold text-sm text-emerald-800" />
-              <span class="text-xs font-bold text-emerald-900">% 이상</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="rounded-3xl p-5 bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-300 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-amber-500 text-white font-bold text-xs">GAME 1 · TOP 3 선발</span>
-                <span class="text-2xl">🔍</span>
-              </div>
-              <h4 class="font-cute text-xl text-amber-900">🥇 제1게임: 명탐정 추리왕 TOP 3</h4>
-              <p class="text-xs text-amber-800"><b>우승 조건:</b> 많은 친구의 마니또를 정확히 맞춘 친구! <i>(동점 시 공동 순위)</i></p>
-              <div id="det-game1-winners" class="space-y-2"></div>
-            </div>
-
-            <div class="rounded-3xl p-5 bg-gradient-to-br from-rose-50 via-pink-50 to-purple-50 border-2 border-rose-300 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-rose-500 text-white font-bold text-xs">GAME 2 · TOP 3 선발</span>
-                <span class="text-2xl">👼</span>
-              </div>
-              <h4 class="font-cute text-xl text-rose-900">🥈 제2게임: 완벽한 은밀 수호천사 TOP 3</h4>
-              <p class="text-xs text-rose-800"><b>우승 조건:</b> ① 내가 도와준 <b>비밀친구는 나를 맞췄고</b>, ② 다른 많은 친구는 나를 찾지 못한 친구!</p>
-              <div id="det-game2-winners" class="space-y-2"></div>
-            </div>
-          </div>
-
-          <div class="rounded-3xl p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-300 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h4 class="font-cute text-xl text-emerald-900">🎁 특별 시상: 마니또 활동 수행 우수 천사 (작은 상품)</h4>
-                <p class="text-xs text-emerald-800">선생님이 입력한 마니또 활동 수행률이 기준 이상인 친구들입니다!</p>
-              </div>
-              <span id="det-prize-count-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-600 text-white self-start sm:self-auto">수상 대상: 0명</span>
-            </div>
-            <div id="det-prize-winners-grid" class="flex flex-wrap gap-2"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <script>
-    // ---------------------------------------------------------
-    // 1. 공통 유틸리티 & 전역 상태 (Single Source of Truth)
-    // ---------------------------------------------------------
-    const $ = (id) => document.getElementById(id);
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function escapeJsArg(str) {
-      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    }
-
-    const state = {
-      currentTab: "host",
-      roomCode: "CLASS1",
-      sheetUrl: "",
-      round: 1,
-      assignments: [],
-      selectedStudentName: "",
-      isStudentLockedMode: false,
-      hostSecretMode: true,
-      isHostTableCollapsed: false,
-      revealedStudentSet: {},
-      isSpinning: false,
-      soundEnabled: true,
-      lastLocalWriteAt: 0,
-      board: {
-        studentName: "",
-        constellation: "heart",
-        starCount: 15,
-        completed: []
-      },
-      detective: {
-        subTab: "worksheet",
-        selectedIdx: 0,
-        performances: {},
-        guesses: {}
+    window.toggleSheetSyncPanel = async function(forceOpen = false) {
+      const panel = $("sheet-sync-panel");
+      if (!panel) return;
+      if (state.currentTab !== "host") {
+        await window.switchTab("host");
+        if (state.currentTab !== "host") return;
       }
+      if (forceOpen) panel.classList.remove("hidden");
+      else panel.classList.toggle("hidden");
+      $("room-code-input").value = state.roomCode;
+      $("sheet-url-input").value = state.sheetUrl;
+      if (!panel.classList.contains("hidden")) {
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    window.copyAppsScriptBackendCode = function() {
+      const codeGs = [
+        "var SHEET_HEADERS = ['번호', '수호천사', '마니또대상', '비밀별명', '이모지', '뽑기상태', '회차', '업데이트시각', '탐정데이터JSON'];",
+        "function authorizeAndTest() { var s = getOrCreateSheet('CLASS1'); return { ok: true, sheetName: s.getName() }; }",
+        "function doGet(e) {",
+        "  var p = (e && e.parameter) || {}, room = p.room || 'CLASS1', cb = p.callback || '';",
+        "  try {",
+        "    if (p.action === 'ping') return outputResponse({ ok: true, pong: true, room: room }, cb);",
+        "    if (p.action) {",
+        "      var d = {}; if (p.payload) { try { d = JSON.parse(p.payload); } catch (err) {} }",
+        "      d.action = p.action; d.room = room; if (p.angel) d.angel = p.angel;",
+        "      return outputResponse(processWriteAction(d), cb);",
+        "    }",
+        "    return outputResponse(getRoomData(room), cb);",
+        "  } catch (err) { return outputResponse({ ok: false, error: String(err && err.message ? err.message : err) }, cb); }",
+        "}",
+        "function doPost(e) {",
+        "  try { var d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); return outputResponse(processWriteAction(d), ''); }",
+        "  catch (err) { return outputResponse({ ok: false, error: String(err && err.message ? err.message : err) }, ''); }",
+        "}",
+        "function processWriteAction(data) {",
+        "  var lock = LockService.getScriptLock(), hasLock = false;",
+        "  try {",
+        "    lock.waitLock(15000); hasLock = true;",
+        "    var room = data.room || 'CLASS1', sheet = getOrCreateSheet(room), now = new Date().toLocaleString('ko-KR');",
+        "    if (data.action === 'saveAll') {",
+        "      sheet.clear(); sheet.getRange(1, 1, 1, SHEET_HEADERS.length).setValues([SHEET_HEADERS]);",
+        "      var list = Array.isArray(data.assignments) ? data.assignments : [], detJson = data.detective ? JSON.stringify(data.detective) : '';",
+        "      if (list.length > 0) {",
+        "        var rows = list.map(function(item, idx) { return [idx + 1, String(item.angel||''), String(item.target||''), String(item.nickname||''), String(item.emoji||'👼'), item.drawn ? '완료' : '대기', Number(data.round)||1, now, idx === 0 ? detJson : '']; });",
+        "        sheet.getRange(2, 1, rows.length, SHEET_HEADERS.length).setValues(rows);",
+        "      }",
+        "      SpreadsheetApp.flush(); return { ok: true };",
+        "    }",
+        "    if (data.action === 'saveDetective') {",
+        "      if (sheet.getLastRow() >= 2) { sheet.getRange(1, 9).setValue(SHEET_HEADERS[8]); sheet.getRange(2, 9).setValue(data.detective ? JSON.stringify(data.detective) : ''); SpreadsheetApp.flush(); }",
+        "      return { ok: true };",
+        "    }",
+        "    if (data.action === 'markDrawn' || data.action === 'resetStudent') {",
+        "      var st = data.action === 'markDrawn' ? '완료' : '대기', vals = sheet.getDataRange().getValues();",
+        "      for (var i = 1; i < vals.length; i++) { if (String(vals[i][1]||'').trim() === String(data.angel||'').trim()) { sheet.getRange(i + 1, 6).setValue(st); sheet.getRange(i + 1, 8).setValue(now); SpreadsheetApp.flush(); return { ok: true }; } }",
+        "      return { ok: false, error: 'not_found' };",
+        "    }",
+        "    if (data.action === 'resetSpins') {",
+        "      var v = sheet.getDataRange().getValues();",
+        "      for (var r = 1; r < v.length; r++) { if (v[r][1]) { sheet.getRange(r + 1, 6).setValue('대기'); sheet.getRange(r + 1, 8).setValue(now); } }",
+        "      SpreadsheetApp.flush(); return { ok: true };",
+        "    }",
+        "    if (data.action === 'clearAll') { sheet.clear(); sheet.getRange(1, 1, 1, SHEET_HEADERS.length).setValues([SHEET_HEADERS]); SpreadsheetApp.flush(); return { ok: true }; }",
+        "    return { ok: false, error: 'unknown_action' };",
+        "  } finally { if (hasLock) { try { lock.releaseLock(); } catch (e) {} } }",
+        "}",
+        "function getOrCreateSheet(room) {",
+        "  var ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "  if (!ss) throw new Error('구글 스프레드시트 내부 [확장 프로그램 > Apps Script]에서 실행해 주세요.');",
+        "  var clean = String(room || 'CLASS1').replace(/[^a-zA-Z0-9가-힣_-]/g, '') || 'CLASS1', name = '마니또_' + clean, s = ss.getSheetByName(name);",
+        "  if (!s) { s = ss.insertSheet(name); s.getRange(1, 1, 1, SHEET_HEADERS.length).setValues([SHEET_HEADERS]); }",
+        "  else if (s.getLastRow() === 0) { s.getRange(1, 1, 1, SHEET_HEADERS.length).setValues([SHEET_HEADERS]); }",
+        "  return s;",
+        "}",
+        "function getRoomData(room) {",
+        "  var s = getOrCreateSheet(room), v = s.getDataRange().getValues(), list = [], round = 1, det = null;",
+        "  if (v.length >= 2 && v[1].length >= 9 && v[1][8]) { try { det = JSON.parse(String(v[1][8])); } catch (e) {} }",
+        "  for (var i = 1; i < v.length; i++) { if (!v[i][1]) continue; round = Number(v[i][6]) || 1; list.push({ angel: String(v[i][1]||''), target: String(v[i][2]||''), nickname: String(v[i][3]||''), emoji: String(v[i][4]||'👼'), drawn: v[i][5] === '완료' }); }",
+        "  return { ok: true, room: room, round: round, assignments: list, detective: det };",
+        "}",
+        "function outputResponse(obj, cb) {",
+        "  var j = JSON.stringify(obj);",
+        "  if (cb) return ContentService.createTextOutput(String(cb).replace(/[^a-zA-Z0-9_$.]/g, '') + '(' + j + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);",
+        "  return ContentService.createTextOutput(j).setMimeType(ContentService.MimeType.JSON);",
+        "}"
+      ].join("\n");
+      copyTextFallback(codeGs);
+      playSoundEffect("pop");
+      showToast("구글 시트 백엔드 코드(Code.gs)가 클립보드에 복사되었어요! Apps Script에 붙여넣어 주세요 뀽!", "📋");
     };
 
     const CUTE_NICKNAMES = [
