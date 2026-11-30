@@ -54,7 +54,7 @@
       70% { transform: scale(1.03); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .animate-pop { animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     @keyframes pulseHalo {
       0%, 100% { opacity: 0.72; transform: scale(1); }
@@ -99,30 +99,6 @@
     </div>
   </div>
 
-  <!-- 선생님 관리실 비밀번호(6026) 인증 모달 -->
-  <div id="password-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-amber-200 animate-pop text-center">
-      <div id="password-modal-mascot" class="w-20 h-20 mx-auto mb-2"></div>
-      <h3 class="font-cute text-2xl text-slate-800 mb-1">선생님 관리실 잠금 🔒</h3>
-      <p class="text-slate-500 text-xs sm:text-sm leading-relaxed mb-4">
-        선생님 관리실로 들어가려면<br/>선생님 비밀번호 4자리를 입력해 주세요 뀽!
-      </p>
-      <input
-        id="teacher-password-input"
-        type="password"
-        inputmode="numeric"
-        maxlength="10"
-        placeholder="비밀번호 입력"
-        onkeydown="if(event.key==='Enter'){submitPasswordModal();}"
-        class="w-full text-center tracking-widest text-2xl font-bold py-3 px-4 rounded-2xl border-2 border-amber-300 bg-amber-50/60 text-slate-800 focus:outline-none focus:border-rose-400 mb-4"
-      />
-      <div class="grid grid-cols-2 gap-3">
-        <button type="button" onclick="closePasswordModal(false)" class="btn-jelly py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">취소</button>
-        <button type="button" onclick="submitPasswordModal()" class="btn-jelly py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-400 text-white font-bold text-sm shadow-md">열기 🔓</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 우측 하단 플로팅 수호천사 뀽이 버디 -->
   <div id="floating-kkyung-buddy" class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
     <div id="kkyung-speech-bubble" class="hidden max-w-[230px] bg-white/95 text-slate-700 text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-2xl rounded-br-xs shadow-lg border-2 border-amber-300 animate-pop">
@@ -151,7 +127,7 @@
             </span>
           </div>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">
-            수호천사 <b>뀽이</b>와 함께하는 마니또 뽑기 · 별자리 활동 · 탐정 수사대! 👼✨
+            수호천사 <b>뀽이</b>와 함께하는 비밀 마니또 뽑기 · 별자리 활동 · 탐정 수사대! 👼✨
           </p>
         </div>
       </div>
@@ -165,7 +141,7 @@
           onclick="toggleSheetSyncPanel(true)"
           class="btn-jelly text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200"
         >
-          ☁️ 시트 연동 설정
+          ☁️ 학급·시트 설정
         </button>
         <button
           type="button"
@@ -193,6 +169,76 @@
         <span>🕵️‍♂️</span><span>마니또 탐정</span>
       </button>
     </nav>
+
+    <!-- 구글 시트 실시간 세이브포인트 & 학급(클래스) 선택 패널 (탭 바로 아래 배치) -->
+    <div id="sheet-sync-panel" class="hidden mt-4 bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-200 space-y-4 animate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-cute text-xl text-indigo-900 flex items-center gap-2">
+            <span>☁️</span><span>학급(클래스) 선택 & 구글 시트 실시간 세이브포인트 연동</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            학급 방(클래스)을 선택하면 시트 탭(<code>마니또_5학년2반</code> 등)별로 데이터가 자동 분리·저장되며, <b>학생 폰 뽑기 결과와 탐정 점수</b>까지 실시간 동기화됩니다!
+          </p>
+        </div>
+        <button type="button" onclick="toggleSheetSyncPanel()" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="bg-indigo-50/80 rounded-2xl p-3.5 border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-indigo-950">
+        <div class="leading-relaxed">
+          <b>📌 초간단 3단계 연결법:</b> ① 구글 시트 &gt; <b>확장 프로그램 &gt; Apps Script</b>에 백엔드 코드 붙여넣기 ➔ ② <b>배포 &gt; 새 배포(웹 앱 · 액세스: 모든 사용자)</b> ➔ ③ 발급된 <code>/exec</code> 주소를 아래에 붙여넣고 저장!
+        </div>
+        <button type="button" onclick="copyAppsScriptBackendCode()" class="btn-jelly px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-xs shrink-0 shadow-2xs">
+          📋 Apps Script 백엔드 코드(Code.gs) 복사
+        </button>
+      </div>
+
+      <!-- 학급(클래스) 빠른 선택 & 코드 입력 -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-3">
+          <label for="class-preset-select" class="block text-xs font-bold text-slate-600 mb-1">🏫 학급(클래스) 빠른 선택</label>
+          <select id="class-preset-select" onchange="onSelectClassPreset(this.value)" class="w-full px-3 py-2.5 rounded-xl border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none text-sm font-bold bg-indigo-50/40 text-indigo-950">
+            <option value="CLASS1">CLASS1 (기본 학급)</option>
+            <optgroup label="1학년">
+              <option value="1학년1반">1학년 1반</option><option value="1학년2반">1학년 2반</option><option value="1학년3반">1학년 3반</option><option value="1학년4반">1학년 4반</option><option value="1학년5반">1학년 5반</option><option value="1학년6반">1학년 6반</option>
+            </optgroup>
+            <optgroup label="2학년">
+              <option value="2학년1반">2학년 1반</option><option value="2학년2반">2학년 2반</option><option value="2학년3반">2학년 3반</option><option value="2학년4반">2학년 4반</option><option value="2학년5반">2학년 5반</option><option value="2학년6반">2학년 6반</option>
+            </optgroup>
+            <optgroup label="3학년">
+              <option value="3학년1반">3학년 1반</option><option value="3학년2반">3학년 2반</option><option value="3학년3반">3학년 3반</option><option value="3학년4반">3학년 4반</option><option value="3학년5반">3학년 5반</option><option value="3학년6반">3학년 6반</option>
+            </optgroup>
+            <optgroup label="4학년">
+              <option value="4학년1반">4학년 1반</option><option value="4학년2반">4학년 2반</option><option value="4학년3반">4학년 3반</option><option value="4학년4반">4학년 4반</option><option value="4학년5반">4학년 5반</option><option value="4학년6반">4학년 6반</option>
+            </optgroup>
+            <optgroup label="5학년">
+              <option value="5학년1반">5학년 1반</option><option value="5학년2반">5학년 2반</option><option value="5학년3반">5학년 3반</option><option value="5학년4반">5학년 4반</option><option value="5학년5반">5학년 5반</option><option value="5학년6반">5학년 6반</option>
+            </optgroup>
+            <optgroup label="6학년">
+              <option value="6학년1반">6학년 1반</option><option value="6학년2반">6학년 2반</option><option value="6학년3반">6학년 3반</option><option value="6학년4반">6학년 4반</option><option value="6학년5반">6학년 5반</option><option value="6학년6반">6학년 6반</option>
+            </optgroup>
+            <option value="CUSTOM">✏️ 직접 학급명 입력</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <label for="room-code-input" class="block text-xs font-bold text-slate-600 mb-1">🏷️ 학급 방 코드 (직접 수정 가능)</label>
+          <input id="room-code-input" type="text" placeholder="예: 5학년2반" onchange="switchClassRoom(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-sm font-bold" />
+        </div>
+        <div class="md:col-span-6">
+          <label for="sheet-url-input" class="block text-xs font-bold text-slate-600 mb-1">🔗 Google Apps Script 웹 앱 URL (<code>.../exec</code>)</label>
+          <input id="sheet-url-input" type="url" placeholder="배포한 구글 Apps Script 웹 앱 주소를 붙여넣으세요" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-sm" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="saveAndConnectGoogleSheet()" class="btn-jelly px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs">💾 연결 및 세이브포인트 저장</button>
+          <button type="button" onclick="syncFromGoogleSheet(true)" class="btn-jelly px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200">🔄 시트에서 지금 불러오기</button>
+          <button type="button" onclick="copyTeacherSavepointUrl()" class="btn-jelly px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm border border-amber-200">🔖 선생님 복구용 북마크 링크 복사</button>
+        </div>
+        <button type="button" onclick="disconnectGoogleSheet()" class="text-xs text-slate-400 hover:text-rose-500 underline">연동 해제</button>
+      </div>
+    </div>
   </header>
 
   <!-- 메인 콘텐츠 컨테이너 -->
@@ -206,11 +252,14 @@
         <!-- 1단계: 친구 이름 입력 & 자동 배정 -->
         <div class="lg:col-span-7 bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-amber-100 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
               <h2 class="font-cute text-xl sm:text-2xl text-slate-800 flex items-center gap-2">
                 <span>📝</span><span>1단계: 우리 반 친구 이름 입력</span>
               </h2>
-              <span id="draw-round-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">배정 회차 #1</span>
+              <div class="flex items-center gap-1.5">
+                <span id="input-names-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">입력 0명</span>
+                <span id="draw-round-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">배정 회차 #1</span>
+              </div>
             </div>
 
             <p class="text-xs sm:text-sm text-slate-500 mb-3 leading-relaxed">
@@ -221,6 +270,7 @@
             <textarea
               id="names-textarea"
               rows="6"
+              oninput="updateNamesInputCounter()"
               placeholder="예시)&#10;김민준, 이서연, 박도윤, 최지우, 정하준, 강서윤, 조시우, 윤하은"
               class="w-full rounded-2xl border-2 border-amber-200 focus:border-rose-400 focus:outline-none p-3.5 text-sm sm:text-base bg-amber-50/40 text-slate-800 leading-relaxed resize-y"
             ></textarea>
@@ -258,54 +308,10 @@
           <div class="w-full mt-3 space-y-2">
             <div class="flex gap-2">
               <button type="button" onclick="copyStudentInviteLink()" class="btn-jelly flex-1 py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm shadow-xs">🔗 학생용 초대 링크 복사</button>
-              <button type="button" onclick="toggleSheetSyncPanel()" class="btn-jelly py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs">☁️ 구글 시트 연동</button>
+              <button type="button" onclick="toggleSheetSyncPanel()" class="btn-jelly py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs">☁️ 학급·시트 연동</button>
             </div>
-            <p class="text-[11px] text-slate-400">※ 여러 기기 동시 접속·영구 저장은 <b>[☁️ 구글 시트 연동]</b>을 눌러 연결해 주세요!</p>
+            <p class="text-[11px] text-slate-400">※ 학급(반) 선택 및 다중 기기 동기화는 <b>[☁️ 학급·시트 연동]</b>에서 설정해요!</p>
           </div>
-        </div>
-      </div>
-
-      <!-- 구글 시트 실시간 세이브포인트 연동 설정 패널 -->
-      <div id="sheet-sync-panel" class="hidden bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-200 space-y-4 animate-pop">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <h3 class="font-cute text-xl text-indigo-900 flex items-center gap-2">
-              <span>☁️</span><span>구글 시트 실시간 세이브포인트 연동 (다중 기기 & 영구 저장)</span>
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              선생님 구글 스프레드시트 웹 앱 URL을 연결하면, <b>우리 반 친구들이 각자 폰에서 뽑은 결과와 탐정 점수</b>까지 실시간으로 구글 시트에 자동 저장됩니다!
-            </p>
-          </div>
-          <button type="button" onclick="toggleSheetSyncPanel()" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-2">✕</button>
-        </div>
-
-        <div class="bg-indigo-50/80 rounded-2xl p-3.5 border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-indigo-950">
-          <div class="leading-relaxed">
-            <b>📌 초간단 3단계 연결법:</b> ① 구글 시트 &gt; <b>확장 프로그램 &gt; Apps Script</b>에 백엔드 코드 붙여넣기 ➔ ② <b>배포 &gt; 새 배포(웹 앱 · 액세스: 모든 사용자)</b> ➔ ③ 발급된 <code>/exec</code> 주소를 아래에 붙여넣고 저장!
-          </div>
-          <button type="button" onclick="copyAppsScriptBackendCode()" class="btn-jelly px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-xs shrink-0 shadow-2xs">
-            📋 Apps Script 백엔드 코드(Code.gs) 복사
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-3">
-            <label for="room-code-input" class="block text-xs font-bold text-slate-600 mb-1">학급 방 코드 (시트 탭 이름)</label>
-            <input id="room-code-input" type="text" placeholder="예: 5학년2반" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-sm font-bold" />
-          </div>
-          <div class="md:col-span-9">
-            <label for="sheet-url-input" class="block text-xs font-bold text-slate-600 mb-1">Google Apps Script 웹 앱 URL (<code>https://script.google.com/macros/s/.../exec</code>)</label>
-            <input id="sheet-url-input" type="url" placeholder="배포한 구글 Apps Script 웹 앱 주소를 붙여넣으세요" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-sm" />
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="saveAndConnectGoogleSheet()" class="btn-jelly px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs">💾 연결 및 세이브포인트 저장</button>
-            <button type="button" onclick="syncFromGoogleSheet(true)" class="btn-jelly px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200">🔄 시트에서 지금 불러오기</button>
-            <button type="button" onclick="copyTeacherSavepointUrl()" class="btn-jelly px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm border border-amber-200">🔖 선생님 복구용 북마크 링크 복사</button>
-          </div>
-          <button type="button" onclick="disconnectGoogleSheet()" class="text-xs text-slate-400 hover:text-rose-500 underline">연동 해제</button>
         </div>
       </div>
 
@@ -317,7 +323,7 @@
               <span>📋</span><span>3단계: 실시간 수호천사 배정 현황표</span>
             </h3>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              기본으로 대상 이름이 가려져 있으며, 친구별로 <b>[👁️ 확인]</b> 버튼을 눌러 개별 확인할 수 있어요!
+              기본으로 대상 이름이 가려져 있으며, <b>[👁️ 2초 살짝 확인]</b>을 누르면 2초 뒤 자동으로 다시 가려져요!
             </p>
           </div>
 
@@ -380,7 +386,7 @@
     </section>
 
     <!-- =========================================================
-         VIEW 2: 아이들 돌림판
+         VIEW 2: 아이들 돌림판 (강력한 비밀 보장 가림막 & 1초 살짝 보기!)
     ========================================================== -->
     <section id="view-spin" class="hidden space-y-5">
       <div id="student-mode-banner" class="hidden bg-gradient-to-r from-sky-500 to-indigo-500 text-white rounded-2xl p-4 shadow-md flex items-center justify-between gap-3">
@@ -393,7 +399,7 @@
 
       <div class="bg-white/95 rounded-3xl p-5 sm:p-8 shadow-lg border-2 border-amber-200 text-center max-w-2xl mx-auto">
         <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">
-          <span>👼</span><span>비밀 엄수! 내 화면은 나만 보기</span>
+          <span>👼</span><span>철통 비밀 보장! 옆 친구에게 들키지 않게 살짝만 보기</span>
         </div>
         <h2 class="font-cute text-2xl sm:text-4xl text-slate-800 mb-2">나는 누구의 수호천사일까?</h2>
         <p class="text-xs sm:text-sm text-slate-500 mb-6">아래에서 <b>내 이름</b>을 선택한 뒤, 수호천사 돌림판을 힘차게 돌려주세요!</p>
@@ -426,7 +432,8 @@
           <p id="spin-helper-text" class="text-xs text-slate-400 mt-2.5">먼저 위에서 내 이름을 선택해 주세요 뀽!</p>
         </div>
 
-        <div id="spin-result-card" class="hidden mt-7 rounded-3xl p-6 bg-gradient-to-br from-amber-50 via-rose-50 to-sky-50 border-3 border-amber-300 shadow-xl animate-pop text-center">
+        <!-- 비밀 보장 결과 카드 (기본 가림막 + 1초 살짝 보기 + 꾹 누르기) -->
+        <div id="spin-result-card" class="hidden mt-7 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-amber-50 via-rose-50 to-sky-50 border-3 border-amber-300 shadow-xl animate-pop text-center">
           <div class="text-xs font-bold text-rose-500 tracking-wider uppercase mb-1">🎉 비밀 수호천사 임명장 🎉</div>
           <p class="text-sm sm:text-base text-slate-700 font-medium">
             <span id="res-angel-name" class="font-bold text-slate-900 underline decoration-amber-400 decoration-2"></span> 친구의 비밀 별명은
@@ -435,13 +442,52 @@
             <span id="res-nickname-emoji" class="text-xl">🐰</span>
             <span id="res-nickname-text" class="font-cute text-lg sm:text-xl text-rose-600">다정한 토끼 천사</span>
           </div>
-          <div class="my-4 py-4 px-3 rounded-2xl bg-white/95 border-2 border-amber-200 shadow-inner">
-            <p class="text-xs text-slate-500 mb-1">내가 몰래 도와줄 소중한 친구는 바로...</p>
-            <div id="res-target-name" class="font-cute text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-amber-500 py-1">홍길동</div>
+
+          <!-- 비밀 가림막 박스: 기본으로 완전히 가려져 있고 1초만 작게 보여주기! -->
+          <div class="my-4 py-4 px-4 rounded-2xl bg-white/95 border-2 border-amber-200 shadow-inner select-none">
+            <p class="text-xs text-slate-500 mb-2">옆 친구가 보지 못하게 손으로 가리고 아래 버튼을 누르세요!</p>
+
+            <!-- 가려진 상태(기본) -->
+            <div id="secret-shield-box" class="py-3 px-3 rounded-xl bg-slate-800 text-white flex flex-col items-center justify-center gap-1.5 shadow-inner">
+              <span class="text-xl">🔒</span>
+              <span class="font-cute text-base sm:text-lg tracking-wider text-amber-300">비밀 친구가 안전하게 가려져 있어요!</span>
+              <span class="text-[11px] text-slate-300">아래 버튼을 누르면 <b>딱 1초 동안만 작게</b> 보입니다</span>
+            </div>
+
+            <!-- 1초 동안만 작게 공개되는 비밀 이름 영역 -->
+            <div id="secret-peek-box" class="hidden py-2.5 px-4 rounded-xl bg-rose-50 border-2 border-rose-300 animate-pop">
+              <div class="text-[11px] font-bold text-rose-500 mb-0.5">🤫 쉿! 내가 도와줄 비밀 친구는...</div>
+              <div id="res-target-name" class="font-cute text-xl sm:text-2xl text-slate-800 tracking-wide">홍길동</div>
+              <div class="mt-1.5 w-full bg-rose-200 h-1.5 rounded-full overflow-hidden">
+                <div id="secret-peek-bar" class="bg-rose-500 h-full w-full transition-all duration-1000 linear"></div>
+              </div>
+            </div>
+
+            <!-- 1초 살짝 보기 & 꾹 눌러서 보기 버튼 -->
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="peekSecretTargetForOneSecond()"
+                class="btn-jelly py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-rose-400 hover:from-amber-500 hover:to-rose-500 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5"
+              >
+                <span>👀</span><span>1초만 살짝 작게 보기</span>
+              </button>
+              <button
+                type="button"
+                onpointerdown="startHoldPeekSecret()"
+                onpointerup="endHoldPeekSecret()"
+                onpointerleave="endHoldPeekSecret()"
+                onpointercancel="endHoldPeekSecret()"
+                class="btn-jelly py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 touch-none"
+              >
+                <span>👆</span><span>꾹 누르는 동안만 보기</span>
+              </button>
+            </div>
           </div>
+
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">친구에게 들키지 않게 따뜻한 말과 작은 친절을 선물해 주세요! 👼💖</p>
           <button type="button" onclick="hideResultForNextFriend()" class="btn-jelly w-full py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm sm:text-base shadow-md">
-            🙈 확인 완료! 비밀 화면 가리기 (다음 친구 차례)
+            🙈 확인 완료! 화면 완전히 닫기 (다음 친구 차례)
           </button>
         </div>
       </div>
@@ -644,19 +690,169 @@
             <div>
               <h3 class="font-cute text-2xl text-slate-800">🏆 우리 반 마니또 탐정 게임 최종 승자 발표!</h3>
               <p class="text-xs sm:text-sm text-slate-500 mt-0.5">두 가지 게임에서 각각 <b>3명씩(공동 순위 포함)</b> 선발하고, <b>활동 수행률 우수 천사</b>에게 작은 상품을 수여해요!</p>
-    window.toggleSheetSyncPanel = async function(forceOpen = false) {
+            </div>
+            <div class="flex items-center gap-2 bg-emerald-50 px-3.5 py-2.5 rounded-2xl border border-emerald-200 shrink-0">
+              <label for="det-prize-cutoff" class="text-xs font-bold text-emerald-900">🎁 작은 상품 기준 수행률:</label>
+              <input id="det-prize-cutoff" type="number" min="0" max="100" value="80" onchange="renderDetectiveWinners()" class="w-16 px-2 py-1 rounded-lg border border-emerald-300 bg-white text-center font-bold text-sm text-emerald-800" />
+              <span class="text-xs font-bold text-emerald-900">% 이상</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+            <div class="rounded-3xl p-5 bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-300 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-amber-500 text-white font-bold text-xs">GAME 1 · TOP 3 선발</span>
+                <span class="text-2xl">🔍</span>
+              </div>
+              <h4 class="font-cute text-xl sm:text-2xl text-amber-900">🥇 제1게임: 명탐정 추리왕 TOP 3</h4>
+              <p class="text-xs text-amber-800"><b>우승 조건:</b> 많은 친구의 마니또를 정확하게 추리한 친구! <i>(동점 시 공동 순위 부여)</i></p>
+              <div id="det-game1-winners" class="space-y-2.5 pt-1"></div>
+            </div>
+
+            <div class="rounded-3xl p-5 bg-gradient-to-br from-rose-50 via-pink-50 to-purple-50 border-2 border-rose-300 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-rose-500 text-white font-bold text-xs">GAME 2 · TOP 3 선발</span>
+                <span class="text-2xl">👼</span>
+              </div>
+              <h4 class="font-cute text-xl sm:text-2xl text-rose-900">🥈 제2게임: 완벽한 은밀 수호천사 TOP 3</h4>
+              <p class="text-xs text-rose-800"><b>우승 조건:</b> ① 내가 도와준 비밀친구는 나를 맞췄고, ② 다른 친구들에게는 가장 적게 들킨 친구!</p>
+              <div id="det-game2-winners" class="space-y-2.5 pt-1"></div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl p-5 bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-300 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="font-cute text-xl text-emerald-900 flex items-center gap-2"><span>🎁</span><span>특별 시상: 마니또 활동 수행 우수 천사 (작은 상품)</span></h4>
+                <p class="text-xs text-emerald-800 mt-0.5">선생님이 입력한 활동 수행률이 기준 이상인 성실한 수호천사 친구들입니다!</p>
+              </div>
+              <span id="det-prize-count-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-600 text-white self-start sm:self-auto">수상 대상: 0명</span>
+            </div>
+            <div id="det-prize-winners-grid" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ---------------------------------------------------------
+    // 1. 공통 유틸리티 & 전역 상태 관리
+    // ---------------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJsArg(str) {
+      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    const state = {
+      currentTab: "host",
+      roomCode: "CLASS1",
+      sheetUrl: "",
+      round: 1,
+      assignments: [],
+      hostSecretMode: true,
+      revealedStudentSet: {},
+      isHostTableCollapsed: false,
+      isStudentLockedMode: false,
+      selectedStudentName: "",
+      isSpinning: false,
+      soundEnabled: true,
+      lastLocalWriteAt: 0,
+      board: {
+        studentName: "",
+        constellation: "heart",
+        starCount: 15,
+        completed: []
+      },
+      detective: {
+        subTab: "worksheet",
+        selectedIdx: 0,
+        performances: {},
+        guesses: {}
+      }
+    };
+
+    window.toggleSheetSyncPanel = function(forceOpen = false) {
       const panel = $("sheet-sync-panel");
       if (!panel) return;
-      if (state.currentTab !== "host") {
-        await window.switchTab("host");
-        if (state.currentTab !== "host") return;
-      }
       if (forceOpen) panel.classList.remove("hidden");
       else panel.classList.toggle("hidden");
+
+      syncClassSelectUI();
       $("room-code-input").value = state.roomCode;
       $("sheet-url-input").value = state.sheetUrl;
       if (!panel.classList.contains("hidden")) {
         panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    function syncClassSelectUI() {
+      const sel = $("class-preset-select");
+      if (!sel) return;
+      const exists = Array.from(sel.options).some((o) => o.value === state.roomCode && o.value !== "CUSTOM");
+      sel.value = exists ? state.roomCode : "CUSTOM";
+    }
+
+    window.onSelectClassPreset = function(val) {
+      const input = $("room-code-input");
+      if (!input) return;
+      if (val === "CUSTOM") {
+        input.focus();
+        input.select();
+        return;
+      }
+      input.value = val;
+      window.switchClassRoom(val);
+    };
+
+    window.switchClassRoom = async function(newRoomCode) {
+      const clean = String(newRoomCode || "").trim() || "CLASS1";
+      if (clean === state.roomCode) return;
+
+      const prevSheetUrl = state.sheetUrl;
+      state.roomCode = clean;
+      state.assignments = [];
+      state.revealedStudentSet = {};
+      state.selectedStudentName = "";
+      state.detective.performances = {};
+      state.detective.guesses = {};
+      state.board.completed = [];
+
+      loadFromLocalStorage();
+      if (!state.sheetUrl && prevSheetUrl) state.sheetUrl = prevSheetUrl;
+
+      $("room-badge").textContent = `학급 방: ${state.roomCode}`;
+      $("room-code-input").value = state.roomCode;
+      $("sheet-url-input").value = state.sheetUrl;
+      syncClassSelectUI();
+
+      const ta = $("names-textarea");
+      if (ta) ta.value = state.assignments.map((a) => a.angel).join(", ");
+      updateNamesInputCounter();
+
+      const nextUrl = new URL(window.location.href.split("#")[0]);
+      nextUrl.searchParams.set("room", state.roomCode);
+      if (state.sheetUrl) nextUrl.searchParams.set("sheet", state.sheetUrl);
+      window.history.replaceState({}, "", nextUrl.toString());
+
+      syncDetectiveFromMainAssignments(false);
+      renderAllViews();
+      playSoundEffect("pop");
+      showToast(`학급 방이 [${state.roomCode}]으로 전환되었어요!`, "🏫");
+
+      if (state.sheetUrl) {
+        await syncFromGoogleSheet(true);
       }
     };
 
@@ -727,42 +923,53 @@
         "  return { ok: true, room: room, round: round, assignments: list, detective: det };",
         "}",
         "function outputResponse(obj, cb) {",
-        "  var j = JSON.stringify(obj);",
-        "  if (cb) return ContentService.createTextOutput(String(cb).replace(/[^a-zA-Z0-9_$.]/g, '') + '(' + j + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);",
-        "  return ContentService.createTextOutput(j).setMimeType(ContentService.MimeType.JSON);",
+        "  var str = JSON.stringify(obj);",
+        "  if (cb) return ContentService.createTextOutput(String(cb).replace(/[^a-zA-Z0-9_$.]/g, '') + '(' + str + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);",
+        "  return ContentService.createTextOutput(str).setMimeType(ContentService.MimeType.JSON);",
         "}"
       ].join("\n");
       copyTextFallback(codeGs);
       playSoundEffect("pop");
-      showToast("구글 시트 백엔드 코드(Code.gs)가 클립보드에 복사되었어요! Apps Script에 붙여넣어 주세요 뀽!", "📋");
+      showToast("Apps Script 백엔드 코드(Code.gs)가 클립보드에 복사되었어요! 📋", "☁️");
     };
 
-    const CUTE_NICKNAMES = [
-      { nickname: "다정한 토끼 천사", emoji: "🐰" }, { nickname: "반짝이는 별빛 천사", emoji: "🌟" },
-      { nickname: "포근한 구름 천사", emoji: "☁️" }, { nickname: "달콤한 딸기 천사", emoji: "🍓" },
-      { nickname: "용감한 아기사자 천사", emoji: "🦁" }, { nickname: "햇살 가득 해바라기 천사", emoji: "🌻" },
-      { nickname: "살금살금 아기고양이 천사", emoji: "🐱" }, { nickname: "무지개 물방울 천사", emoji: "🌈" },
-      { nickname: "행복한 다람쥐 천사", emoji: "🐿️" }, { nickname: "상냥한 돌고래 천사", emoji: "🐬" },
-      { nickname: "따뜻한 코코아 천사", emoji: "☕" }, { nickname: "날개 달린 병아리 천사", emoji: "🐥" },
-      { nickname: "초록 숲속 부엉이 천사", emoji: "🦉" }, { nickname: "몽글몽글 솜사탕 천사", emoji: "🍭" },
-      { nickname: "씩씩한 북극곰 천사", emoji: "🐻‍❄️" }, { nickname: "수줍은 복숭아 천사", emoji: "🍑" },
-      { nickname: "노래하는 파랑새 천사", emoji: "🐦" }, { nickname: "반짝반짝 보석 천사", emoji: "💎" },
-      { nickname: "기분 좋은 네잎클로버 천사", emoji: "🍀" }, { nickname: "하늘을 나는 유니콘 천사", emoji: "🦄" },
-      { nickname: "꿀단지 아기곰 천사", emoji: "🍯" }, { nickname: "신비로운 초승달 천사", emoji: "🌙" },
-      { nickname: "통통 튀는 개구리 천사", emoji: "🐸" }, { nickname: "사랑스러운 강아지 천사", emoji: "🐶" },
-      { nickname: "싱그러운 청사과 천사", emoji: "🍏" }, { nickname: "춤추는 나비 천사", emoji: "🦋" },
-      { nickname: "든든한 아기코끼리 천사", emoji: "🐘" }, { nickname: "향기로운 벚꽃 천사", emoji: "🌸" },
-      { nickname: "황금 왕관 펭귄 천사", emoji: "🐧" }, { nickname: "말랑말랑 푸딩 천사", emoji: "🍮" },
-      { nickname: "별똥별 소원 천사", emoji: "🌠" }, { nickname: "웃음꽃 해달 천사", emoji: "🦦" },
-      { nickname: "포도송이 보라 천사", emoji: "🍇" }, { nickname: "하얀 눈꽃 순록 천사", emoji: "🦌" },
-      { nickname: "새콤달콤 레몬 천사", emoji: "🍋" }, { nickname: "꼬마 마법사 천사", emoji: "🪄" },
-      { nickname: "푸른 바다 거북이 천사", emoji: "🐢" }, { nickname: "화사한 튤립 천사", emoji: "🌷" },
-      { nickname: "동글동글 판다 천사", emoji: "🐼" }, { nickname: "기적의 무지개별 천사", emoji: "✨" }
+    const NICKNAME_ADJECTIVES = [
+      "작은", "귀여운", "반짝", "포근", "달콤", "용감", "씩씩", "상냥", "말랑", "몽글",
+      "새콤", "향기", "푸른", "노란", "하얀", "분홍", "황금", "별빛", "햇살", "무지개"
     ];
+
+    const NICKNAME_NOUNS = [
+      { word: "병아리", emoji: "🐥" }, { word: "토끼", emoji: "🐰" },
+      { word: "고양이", emoji: "🐱" }, { word: "강아지", emoji: "🐶" },
+      { word: "다람쥐", emoji: "🐿️" }, { word: "펭귄", emoji: "🐧" },
+      { word: "돌고래", emoji: "🐬" }, { word: "부엉이", emoji: "🦉" },
+      { word: "판다", emoji: "🐼" }, { word: "아기곰", emoji: "🐻" },
+      { word: "사자", emoji: "🦁" }, { word: "여우", emoji: "🦊" },
+      { word: "수달", emoji: "🦦" }, { word: "나비", emoji: "🦋" },
+      { word: "거북이", emoji: "🐢" }, { word: "구름", emoji: "☁️" },
+      { word: "딸기", emoji: "🍓" }, { word: "복숭아", emoji: "🍑" },
+      { word: "클로버", emoji: "🍀" }, { word: "별똥별", emoji: "🌠" }
+    ];
+
+    function buildShuffledTwoWordNicknames(count) {
+      const combos = [];
+      for (const adj of NICKNAME_ADJECTIVES) {
+        for (const item of NICKNAME_NOUNS) {
+          combos.push({ nickname: `${adj} ${item.word}`, emoji: item.emoji });
+        }
+      }
+      for (let i = combos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [combos[i], combos[j]] = [combos[j], combos[i]];
+      }
+      const result = [];
+      for (let i = 0; i < count; i++) result.push(combos[i % combos.length]);
+      return result;
+    }
 
     const KKYUNG_CHEER_MESSAGES = [
       "뽀로롱~ 오늘 친구에게 따뜻한 말 한마디 건네볼까요 뀽? 💖",
-      "들키지 않게 살금살금! 다정한 수호천사 미션 파이팅 뀽! 👼✨",
+      "들키지 않게 살금살금! 1초만 살짝 보고 얼른 닫아주세요 뀽! 👼✨",
       "작은 친절이 모이면 반짝반짝 별자리가 완성돼요 뀽! ⭐",
       "친구의 책상 정리 도와주기도 멋진 수호천사 활동이에요 뀽! 🌟",
       "수호천사 뀽이가 우리 반 친구들을 항상 응원하고 있어요 뀽! 🪽"
@@ -921,35 +1128,6 @@
       if (await openConfirmModal(title, desc) && typeof onConfirm === "function") await onConfirm();
     }
 
-    let passwordResolver = null;
-    function openPasswordModal() {
-      const modal = $("password-modal"), input = $("teacher-password-input");
-      if (!modal || !input) return Promise.resolve(false);
-      input.value = "";
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      setTimeout(() => input.focus(), 60);
-      return new Promise((r) => { passwordResolver = r; });
-    }
-
-    window.closePasswordModal = function(result) {
-      const modal = $("password-modal");
-      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
-      if (passwordResolver) { const fn = passwordResolver; passwordResolver = null; fn(Boolean(result)); }
-    };
-
-    window.submitPasswordModal = function() {
-      const input = $("teacher-password-input");
-      if ((input?.value || "").trim() === "6026") {
-        playSoundEffect("pop");
-        window.closePasswordModal(true);
-      } else {
-        playSoundEffect("error");
-        showToast("비밀번호가 올바르지 않습니다! 다시 확인해 주세요 뀽!", "🔒");
-        if (input) { input.value = ""; input.focus(); }
-      }
-    };
-
     // ---------------------------------------------------------
     // 4. 저장소 & 탭 전환 공통 관리
     // ---------------------------------------------------------
@@ -965,13 +1143,16 @@
           board: state.board,
           detective: state.detective
         }));
-        if (state.sheetUrl) localStorage.setItem(`manito_sheet_url_${state.roomCode}`, state.sheetUrl);
+        if (state.sheetUrl) {
+          localStorage.setItem(`manito_sheet_url_${state.roomCode}`, state.sheetUrl);
+          localStorage.setItem("manito_sheet_url_global", state.sheetUrl);
+        }
       } catch (e) {}
     }
 
     function loadFromLocalStorage() {
       try {
-        const savedSheet = localStorage.getItem(`manito_sheet_url_${state.roomCode}`);
+        const savedSheet = localStorage.getItem(`manito_sheet_url_${state.roomCode}`) || localStorage.getItem("manito_sheet_url_global");
         if (savedSheet && !state.sheetUrl) state.sheetUrl = savedSheet;
         const raw = localStorage.getItem(getStorageKey());
         if (!raw) return;
@@ -993,10 +1174,7 @@
     const MAIN_TAB_ACTIVE = "btn-jelly py-3 px-2 rounded-xl font-cute text-base sm:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-400 to-rose-400 text-white shadow-md";
     const MAIN_TAB_INACTIVE = "btn-jelly py-3 px-2 rounded-xl font-cute text-base sm:text-lg flex items-center justify-center gap-1.5 text-slate-600 hover:bg-amber-50";
 
-    window.switchTab = async function(tabName) {
-      if (tabName === "host" && state.currentTab !== "host") {
-        if (!(await openPasswordModal())) return;
-      }
+    window.switchTab = function(tabName) {
       state.currentTab = tabName;
       const tabs = ["host", "spin", "board", "detective"];
       tabs.forEach((t) => $(`view-${t}`)?.classList.toggle("hidden", t !== tabName));
@@ -1010,16 +1188,12 @@
       }
     };
 
-    window.exitStudentLockedMode = async function() {
-      if (!(await openPasswordModal())) return;
+    window.exitStudentLockedMode = function() {
       state.isStudentLockedMode = false;
       $("main-nav-tabs")?.classList.remove("hidden");
       $("student-mode-banner")?.classList.add("hidden");
-      state.currentTab = "host";
-      const tabs = ["host", "spin", "board", "detective"];
-      tabs.forEach((t) => $(`view-${t}`)?.classList.toggle("hidden", t !== "host"));
-      applyTabButtonStyles(tabs, "host", "tab-btn-", MAIN_TAB_ACTIVE, MAIN_TAB_INACTIVE);
-      showToast("선생님 관리실 잠금이 해제되었어요 뀽!", "🔓");
+      window.switchTab("host");
+      showToast("선생님 관리실 화면으로 전환되었어요 뀽!", "👩‍🏫");
     };
 
     // ---------------------------------------------------------
@@ -1133,7 +1307,6 @@
 
     window.syncFromGoogleSheet = async function(showFeedback = false) {
       if (!state.sheetUrl) return;
-      // 학생 잠금 모드에서는 뽑기 화면 선택 보호를 위해 백그라운드 폴링 건너뜀
       if (!showFeedback && (state.isStudentLockedMode || Date.now() - state.lastLocalWriteAt < 6500)) return;
 
       if (showFeedback) updateSyncStatusBadge("syncing", "🟡 시트 불러오는 중...");
@@ -1144,7 +1317,10 @@
             state.round = res.round || state.round;
             state.assignments = res.assignments;
             const ta = $("names-textarea");
-            if (ta && !ta.value.trim()) ta.value = state.assignments.map((a) => a.angel).join(", ");
+            if (ta && !ta.value.trim()) {
+              ta.value = state.assignments.map((a) => a.angel).join(", ");
+              updateNamesInputCounter();
+            }
           }
           if (res.detective && typeof res.detective === "object") {
             const unpacked = unpackDetectiveFromSheet(res.detective);
@@ -1165,14 +1341,6 @@
       }
     };
 
-    window.toggleSheetSyncPanel = function() {
-      const panel = $("sheet-sync-panel");
-      if (!panel) return;
-      panel.classList.toggle("hidden");
-      $("room-code-input").value = state.roomCode;
-      $("sheet-url-input").value = state.sheetUrl;
-    };
-
     window.saveAndConnectGoogleSheet = async function() {
       const roomVal = ($("room-code-input")?.value || "CLASS1").trim() || "CLASS1";
       const urlVal = ($("sheet-url-input")?.value || "").trim();
@@ -1183,6 +1351,7 @@
       state.roomCode = roomVal;
       state.sheetUrl = urlVal;
       $("room-badge").textContent = `학급 방: ${state.roomCode}`;
+      syncClassSelectUI();
       updateSyncStatusBadge("syncing", "🟡 서버 응답 확인 중...");
 
       try {
@@ -1202,7 +1371,7 @@
 
       if (state.assignments.length > 0) {
         await pushToGoogleSheet("saveAll");
-        showToast("구글 시트 서버 연결 확인 및 세이브포인트 저장이 완료되었어요!", "☁️");
+        showToast(`[${state.roomCode}] 구글 시트 연결 및 세이브포인트 저장 완료!`, "☁️");
       } else {
         await syncFromGoogleSheet(true);
       }
@@ -1212,6 +1381,7 @@
     window.disconnectGoogleSheet = function() {
       state.sheetUrl = "";
       localStorage.removeItem(`manito_sheet_url_${state.roomCode}`);
+      localStorage.removeItem("manito_sheet_url_global");
       updateSyncStatusBadge("local", "💾 이 기기 자동저장");
       renderInviteQrCode();
       showToast("구글 시트 연동이 해제되었어요.", "🔌");
@@ -1250,12 +1420,20 @@
       return unique;
     }
 
+    window.updateNamesInputCounter = function() {
+      const badge = $("input-names-count-badge");
+      if (!badge) return;
+      const count = parseNamesInput($("names-textarea")?.value || "").length;
+      badge.textContent = `입력 ${count}명`;
+    };
+
     window.fillSampleNames = function() {
       const samples = [
         "김민준", "이서연", "박도윤", "최지우", "정하준", "강서윤", "조시우", "윤하은",
         "장주원", "임지아", "한지호", "오수아", "서준서", "신소율", "권도현", "황다은"
       ];
       $("names-textarea").value = samples.join(", ");
+      updateNamesInputCounter();
       playSoundEffect("pop");
       showToast("16명 예시 명단이 입력되었어요! [마니또 배정하기]를 눌러주세요 뀽!", "🐣");
     };
@@ -1269,10 +1447,10 @@
       }
 
       const targets = createDerangement(names);
-      const shuffledNicks = [...CUTE_NICKNAMES].sort(() => Math.random() - 0.5);
+      const shuffledNicks = buildShuffledTwoWordNicknames(names.length);
       state.round = (state.assignments.length > 0) ? state.round + 1 : 1;
       state.assignments = names.map((angel, idx) => {
-        const nickObj = shuffledNicks[idx % shuffledNicks.length];
+        const nickObj = shuffledNicks[idx];
         return { angel, target: targets[idx], nickname: nickObj.nickname, emoji: nickObj.emoji, drawn: false };
       });
       state.selectedStudentName = "";
@@ -1325,6 +1503,7 @@
         state.detective.guesses = {};
         const ta = $("names-textarea");
         if (ta) ta.value = "";
+        updateNamesInputCounter();
         clearDeviceStudentLock();
         saveToLocalStorage();
         renderAllViews();
@@ -1367,9 +1546,18 @@
       showToast("대상 이름을 가린 상태로 안전하게 유지합니다 뀽!", "🛡️");
     };
 
+    const rowPeekTimers = {};
     window.toggleSingleTargetReveal = function(angelName) {
       if (!state.hostSecretMode) { showToast("이미 전체 이름이 공개되어 있어요!", "👀"); return; }
-      state.revealedStudentSet[angelName] = !state.revealedStudentSet[angelName];
+      const nextState = !state.revealedStudentSet[angelName];
+      state.revealedStudentSet[angelName] = nextState;
+      if (rowPeekTimers[angelName]) clearTimeout(rowPeekTimers[angelName]);
+      if (nextState) {
+        rowPeekTimers[angelName] = setTimeout(() => {
+          state.revealedStudentSet[angelName] = false;
+          renderHostTable();
+        }, 2000);
+      }
       playSoundEffect("pop");
       renderHostTable();
     };
@@ -1400,8 +1588,8 @@
         const isRowVisible = !state.hostSecretMode || Boolean(state.revealedStudentSet[item.angel]);
         const safeArg = escapeJsArg(item.angel);
         const targetCell = isRowVisible
-          ? `<div class="inline-flex items-center gap-1.5"><span class="font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">${escapeHtml(item.target)}</span>${state.hostSecretMode ? `<button type="button" onclick="toggleSingleTargetReveal('${safeArg}')" class="text-[11px] px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">🙈 가리기</button>` : ""}</div>`
-          : `<div class="inline-flex items-center gap-1.5"><span class="text-slate-400 font-mono tracking-widest bg-slate-100 px-2.5 py-1 rounded-lg select-none">●●●●</span><button type="button" onclick="toggleSingleTargetReveal('${safeArg}')" class="btn-jelly text-[11px] px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-bold">👁️ 확인</button></div>`;
+          ? `<div class="inline-flex items-center gap-1.5"><span class="font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 text-xs sm:text-sm">${escapeHtml(item.target)}</span>${state.hostSecretMode ? `<button type="button" onclick="toggleSingleTargetReveal('${safeArg}')" class="text-[11px] px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">🙈 가리기</button>` : ""}</div>`
+          : `<div class="inline-flex items-center gap-1.5"><span class="text-slate-400 font-mono tracking-widest bg-slate-100 px-2.5 py-1 rounded-lg select-none">●●●●</span><button type="button" onclick="toggleSingleTargetReveal('${safeArg}')" class="btn-jelly text-[11px] px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-bold">👁️ 2초 확인</button></div>`;
         const statusBadge = item.drawn
           ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">✅ 뽑기 완료</span>`
           : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">⏳ 대기 중</span>`;
@@ -1465,9 +1653,9 @@
         if (isLocalFile) {
           caption.innerHTML = `<span class="text-rose-500 font-bold">현재 파일(file://)로 열려 있어요!</span><br/>웹에 올리거나 구글 시트 연동 시 QR로 바로 접속됩니다.`;
         } else if (state.sheetUrl) {
-          caption.innerHTML = `<span class="text-emerald-600 font-bold">☁️ 구글 시트 실시간 연동 QR 준비 완료!</span><br/>아이들 폰에서 찍으면 바로 뽑기가 시작돼요.`;
+          caption.innerHTML = `<span class="text-emerald-600 font-bold">☁️ [${escapeHtml(state.roomCode)}] 시트 연동 QR 준비 완료!</span><br/>아이들 폰에서 찍으면 바로 뽑기가 시작돼요.`;
         } else {
-          caption.innerHTML = `학생용 전용 돌림판 QR코드입니다.<br/>인원이 많을 때는 <b>[☁️ 시트 연동]</b>을 권장해요!`;
+          caption.innerHTML = `학생용 전용 돌림판 QR코드입니다.<br/>여러 기기 연동은 <b>[☁️ 학급·시트 연동]</b>을 권장해요!`;
         }
       }
     }
@@ -1501,25 +1689,70 @@
     };
 
     // ---------------------------------------------------------
-    // 8. 아이들 1칸 수호천사 비밀 돌림판 & 4중 보호장치
+    // 8. 아이들 1칸 수호천사 비밀 돌림판 & 1초 살짝 보기 비밀 보장
     // ---------------------------------------------------------
     function getDeviceLockKey() {
       return `manito_device_locked_${state.roomCode}_r${state.round}`;
     }
 
     function getDeviceLockedStudent() {
-      if (!state.isStudentLockedMode) return null;
       try { return localStorage.getItem(getDeviceLockKey()); } catch (e) { return null; }
     }
 
     function setDeviceStudentLock(angelName) {
-      if (!state.isStudentLockedMode) return;
       try { localStorage.setItem(getDeviceLockKey(), angelName); } catch (e) {}
     }
 
     function clearDeviceStudentLock() {
       try { localStorage.removeItem(getDeviceLockKey()); } catch (e) {}
     }
+
+    let secretPeekTimeout = null;
+    function setSecretShieldRevealed(visible, withCountdownBar = false) {
+      const shield = $("secret-shield-box");
+      const peek = $("secret-peek-box");
+      const bar = $("secret-peek-bar");
+      if (!shield || !peek) return;
+      if (visible) {
+        shield.classList.add("hidden");
+        peek.classList.remove("hidden");
+        if (bar) {
+          bar.style.transition = "none";
+          bar.style.width = "100%";
+          if (withCountdownBar) {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                bar.style.transition = "width 1s linear";
+                bar.style.width = "0%";
+              });
+            });
+          }
+        }
+      } else {
+        peek.classList.add("hidden");
+        shield.classList.remove("hidden");
+      }
+    }
+
+    window.peekSecretTargetForOneSecond = function() {
+      if (secretPeekTimeout) clearTimeout(secretPeekTimeout);
+      playSoundEffect("pop");
+      setSecretShieldRevealed(true, true);
+      secretPeekTimeout = setTimeout(() => {
+        setSecretShieldRevealed(false, false);
+      }, 1000);
+    };
+
+    window.startHoldPeekSecret = function() {
+      if (secretPeekTimeout) clearTimeout(secretPeekTimeout);
+      playSoundEffect("pop");
+      setSecretShieldRevealed(true, false);
+    };
+
+    window.endHoldPeekSecret = function() {
+      if (secretPeekTimeout) clearTimeout(secretPeekTimeout);
+      setSecretShieldRevealed(false, false);
+    };
 
     function renderSpinDropdown() {
       const select = $("student-select"), spinBtn = $("spin-action-btn"), helper = $("spin-helper-text");
@@ -1558,7 +1791,7 @@
         spinBtn.disabled = true;
         spinBtn.textContent = "✅ 이미 수호천사 뽑기를 완료했어요!";
         helper.textContent = lockedName
-          ? "이 기기에서는 이미 1회 뽑기가 완료되었습니다. 다시 확인하려면 선생님께 문의하세요!"
+          ? `이미 [${lockedName}] 이름으로 뽑았기 때문에 다른 친구의 이름을 선택할 수 없습니다.`
           : "이미 뽑기를 마친 친구예요! 실수로 닫았다면 선생님께 재뽑기 허용을 요청하세요.";
       } else {
         spinBtn.disabled = false;
@@ -1569,7 +1802,16 @@
     }
 
     window.onSelectStudent = function(val) {
+      const lockedName = getDeviceLockedStudent();
+      if (lockedName && val && val !== lockedName) {
+        const select = $("student-select");
+        if (select) select.value = lockedName;
+        playSoundEffect("error");
+        showToast(`이미 [${lockedName}] 이름으로 뽑았습니다! 다른 친구의 이름을 선택할 수 없어요.`, "🚫");
+        return;
+      }
       state.selectedStudentName = val;
+      setSecretShieldRevealed(false, false);
       $("spin-result-card")?.classList.add("hidden");
       const disc = $("angel-wheel-disc");
       if (disc) { disc.style.transition = "none"; disc.style.transform = "rotate(0deg)"; }
@@ -1585,6 +1827,7 @@
       state.isSpinning = true;
       $("spin-action-btn").disabled = true;
       $("student-select").disabled = true;
+      setSecretShieldRevealed(false, false);
       $("spin-result-card")?.classList.add("hidden");
       $("wheel-status-label").textContent = "빙글빙글~ 비밀 친구 찾는 중! ✨";
 
@@ -1614,6 +1857,9 @@
         $("res-nickname-text").textContent = item.nickname;
         $("res-target-name").textContent = item.target;
         $("wheel-status-label").textContent = "짜잔! 비밀 임명 완료! 💖";
+
+        // 비밀 보장을 위해 처음에는 가려진 상태로 결과 카드 표시
+        setSecretShieldRevealed(false, false);
         $("spin-result-card")?.classList.remove("hidden");
 
         playSoundEffect("fanfare");
@@ -1624,6 +1870,8 @@
     };
 
     window.hideResultForNextFriend = function() {
+      if (secretPeekTimeout) clearTimeout(secretPeekTimeout);
+      setSecretShieldRevealed(false, false);
       $("spin-result-card")?.classList.add("hidden");
       if (!getDeviceLockedStudent()) {
         state.selectedStudentName = "";
@@ -1979,7 +2227,6 @@
       if (sub === "winners") renderDetectiveWinners();
     }
 
-    // 25명 이상 대가족 학급 자동 2페이지 분할 지원 캔버스 렌더러
     function renderDetectiveWorksheetCanvases(ownerName = "", guideText = "") {
       const list = state.assignments;
       const W = 1240, H = 1754;
@@ -2396,7 +2643,6 @@
       `).join("");
     }
 
-    // 동점자 공동 순위 부여 및 상위 3순위 선발 헬퍼
     function getTopThreeWithTies(sortedItems, getKey) {
       const ranked = [];
       let currentRank = 1;
@@ -2410,7 +2656,7 @@
       return ranked;
     }
 
-    function renderWinnerCardHtml(entry, theme, badgeText, subText, statHtml) {
+    function renderWinnerCardHtml(entry, theme, subText, statHtml) {
       const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
       const borderCls = theme === "amber" ? "border-amber-300" : "border-rose-300";
       const rankLabel = entry.isTied ? `공동 ${entry.rank}위` : `${entry.rank}위`;
@@ -2442,7 +2688,6 @@
 
       const metrics = computeDetectiveMetrics();
 
-      // 제1게임: 명탐정 추리왕 TOP 3
       const g1Sorted = [...metrics].sort((a, b) =>
         (b.totalGame1Score - a.totalGame1Score) ||
         (Number(b.foundMyAngel) - Number(a.foundMyAngel)) ||
@@ -2452,12 +2697,10 @@
       g1El.innerHTML = g1Top.map((entry) => renderWinnerCardHtml(
         entry,
         "amber",
-        "",
         `친구 추리 ${entry.item.friendHits}명 + 내 마니또 ${entry.item.foundMyAngel ? "적중" : "미적중"}`,
         `<div class="font-cute text-xl text-amber-600">총 ${entry.item.totalGame1Score}개 적중</div><div class="text-[11px] text-slate-400">수행률 ${entry.item.performance}%</div>`
       )).join("");
 
-      // 제2게임: 완벽한 은밀 수호천사 TOP 3 (비밀친구가 나를 맞춘 후보만 엄격 선발)
       const g2Candidates = metrics.filter((m) => m.guessedByTarget);
       const g2Sorted = [...g2Candidates].sort((a, b) =>
         (a.caughtByCount - b.caughtByCount) || (b.performance - a.performance)
@@ -2468,12 +2711,10 @@
         : g2Top.map((entry) => renderWinnerCardHtml(
             entry,
             "rose",
-            "",
             `비밀친구(${escapeHtml(entry.item.target)})가 나를 정확히 찾음!`,
             `<div class="font-cute text-lg text-rose-600">단 ${entry.item.caughtByCount}명만 눈치챔</div><div class="text-[11px] text-slate-400">수행률 ${entry.item.performance}%</div>`
           )).join("");
 
-      // 작은 상품 수상자 (수행률 기준)
       const cutoff = Math.max(0, Math.min(100, Number($("det-prize-cutoff")?.value || 80)));
       const prizeWinners = metrics.filter((m) => m.performance >= cutoff).sort((a, b) => b.performance - a.performance);
       $("det-prize-count-badge").textContent = `수상 대상: ${prizeWinners.length}명`;
@@ -2524,10 +2765,12 @@
       }
 
       $("room-badge").textContent = `학급 방: ${state.roomCode}`;
+      syncClassSelectUI();
       const ta = $("names-textarea");
       if (ta && state.assignments.length > 0) {
         ta.value = state.assignments.map((a) => a.angel).join(", ");
       }
+      updateNamesInputCounter();
 
       if (mode === "student") {
         state.isStudentLockedMode = true;
@@ -2543,7 +2786,6 @@
       $("floating-mascot-svg").innerHTML = getKkyungMascotSVG("buddy");
       $("wheel-center-mascot").innerHTML = getKkyungMascotSVG("wheel");
       $("board-mascot-svg").innerHTML = getKkyungMascotSVG("board");
-      $("password-modal-mascot").innerHTML = getKkyungMascotSVG("pw");
 
       parseBootUrlParams();
       syncDetectiveFromMainAssignments(false);
