@@ -65,8 +65,8 @@
     .btn-jelly { transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease; }
     .btn-jelly:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
 
-    .star-node { cursor: pointer; transition: transform 0.18s ease; }
-    .star-node:hover { transform: scale(1.12); }
+    .star-node { cursor: pointer; }
+    .star-node:hover polygon { filter: brightness(1.18) drop-shadow(0 0 6px rgba(253, 224, 71, 0.85)); }
 
     #qr-code-box img,
     #qr-code-box canvas {
@@ -217,17 +217,32 @@
             <optgroup label="6학년">
               <option value="6학년1반">6학년 1반</option><option value="6학년2반">6학년 2반</option><option value="6학년3반">6학년 3반</option><option value="6학년4반">6학년 4반</option><option value="6학년5반">6학년 5반</option><option value="6학년6반">6학년 6반</option>
             </optgroup>
-            <option value="CUSTOM">✏️ 직접 학급명 입력</option>
+            <option value="CUSTOM">✏️ 직접 학급 이름 입력</option>
           </select>
         </div>
+
         <div class="md:col-span-3">
-          <label for="room-code-input" class="block text-xs font-bold text-slate-600 mb-1">🏷️ 학급 방 코드 (직접 수정 가능)</label>
-          <input id="room-code-input" type="text" placeholder="예: 5학년2반" onchange="switchClassRoom(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-sm font-bold" />
+          <label for="room-code-input" class="block text-xs font-bold text-slate-600 mb-1">🏷️ 학급 방 코드 (시트 탭명)</label>
+          <input id="room-code-input" type="text" value="CLASS1" onchange="switchClassRoom(this.value)" placeholder="예: 5학년2반" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-sm font-bold" />
         </div>
+
         <div class="md:col-span-6">
           <label for="sheet-url-input" class="block text-xs font-bold text-slate-600 mb-1">🔗 Google Apps Script 웹 앱 URL (<code>.../exec</code>)</label>
           <input id="sheet-url-input" type="url" placeholder="배포한 구글 Apps Script 웹 앱 주소를 붙여넣으세요" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-indigo-100 focus:border-indigo-400 focus:outline-none text-sm" />
         </div>
+      </div>
+
+      <!-- 연동된 구글 시트의 실제 페이지(시트 탭) 목록 불러오기 & 바로 전환 -->
+      <div class="bg-sky-50/85 rounded-2xl p-3.5 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 flex-wrap flex-1">
+          <span class="text-xs font-bold text-sky-950 shrink-0">📑 연동된 시트의 페이지(탭) 선택:</span>
+          <select id="sheet-pages-select" onchange="onSelectSheetPage(this.value)" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-sky-300 bg-white text-xs sm:text-sm font-bold text-sky-950">
+            <option value="">-- 먼저 [시트 페이지 목록 불러오기]를 눌러주세요 --</option>
+          </select>
+        </div>
+        <button type="button" onclick="fetchGoogleSheetPages(true)" class="btn-jelly px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shrink-0 shadow-2xs">
+          📑 시트 페이지 목록 불러오기
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -308,7 +323,7 @@
           <div class="w-full mt-3 space-y-2">
             <div class="flex gap-2">
               <button type="button" onclick="copyStudentInviteLink()" class="btn-jelly flex-1 py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm shadow-xs">🔗 학생용 초대 링크 복사</button>
-              <button type="button" onclick="toggleSheetSyncPanel()" class="btn-jelly py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs">☁️ 학급·시트 연동</button>
+              <button type="button" onclick="toggleSheetSyncPanel(true)" class="btn-jelly py-2.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs">☁️ 학급·시트 연동</button>
             </div>
             <p class="text-[11px] text-slate-400">※ 학급(반) 선택 및 다중 기기 동기화는 <b>[☁️ 학급·시트 연동]</b>에서 설정해요!</p>
           </div>
@@ -440,7 +455,7 @@
           </p>
           <div class="my-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-2 border-rose-200 shadow-xs">
             <span id="res-nickname-emoji" class="text-xl">🐰</span>
-            <span id="res-nickname-text" class="font-cute text-lg sm:text-xl text-rose-600">다정한 토끼 천사</span>
+            <span id="res-nickname-text" class="font-cute text-lg sm:text-xl text-rose-600">작은 병아리</span>
           </div>
 
           <!-- 비밀 가림막 박스: 기본으로 완전히 가려져 있고 1초만 작게 보여주기! -->
@@ -494,7 +509,7 @@
     </section>
 
     <!-- =========================================================
-         VIEW 3: 별자리 활동기록판 & 직접 PDF 저장
+         VIEW 3: 별자리 활동기록판 & 반 전체 자동 생성 + PDF 저장
     ========================================================== -->
     <section id="view-board" class="hidden space-y-5">
       <div class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-indigo-100 space-y-4">
@@ -503,11 +518,16 @@
             <h2 class="font-cute text-xl sm:text-2xl text-slate-800 flex items-center gap-2">
               <span>⭐</span><span>우리 반 수호천사 별자리 활동기록판</span>
             </h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">착한 일을 할 때마다 별을 눌러 <b>황금 별 도장</b>을 채우고, 활동이 끝나면 <b>PDF 파일로 바로 저장</b>하세요!</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">마니또 배정이 완료되면 <b>우리 반 전체 학생 기록판이 자동 생성</b>됩니다! 친구를 눌러 별 도장을 채우고 PDF로 저장하세요!</p>
           </div>
-          <button type="button" id="download-pdf-btn" onclick="downloadConstellationPDF()" class="btn-jelly py-3 px-5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:to-pink-600 text-white font-cute text-lg shadow-lg flex items-center justify-center gap-2 shrink-0">
-            <span>📥</span><span id="pdf-btn-label">활동기록판 PDF 파일 저장</span>
-          </button>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" id="download-pdf-btn" onclick="downloadConstellationPDF(false)" class="btn-jelly py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-cute text-base shadow-md flex items-center justify-center gap-1.5">
+              <span>📥</span><span id="pdf-btn-label">현재 학생 PDF 저장</span>
+            </button>
+            <button type="button" id="download-all-pdf-btn" onclick="downloadConstellationPDF(true)" class="btn-jelly py-2.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:to-pink-600 text-white font-cute text-base shadow-md flex items-center justify-center gap-1.5">
+              <span>📚</span><span id="pdf-all-btn-label">반 전체 일괄 PDF 저장</span>
+            </button>
+          </div>
         </div>
 
         <div id="pdf-download-ready-banner" class="hidden rounded-2xl p-3.5 bg-emerald-50 border-2 border-emerald-300 flex flex-col sm:flex-row items-center justify-between gap-2.5 animate-pop">
@@ -520,13 +540,20 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
-          <div>
-            <label for="board-student-name" class="block text-xs font-bold text-slate-600 mb-1">👼 내 이름 (기록판 표기용)</label>
-            <input id="board-student-name" type="text" placeholder="예: 5학년 2반 김민준" oninput="updateBoardSettings()" class="w-full px-3.5 py-2 rounded-xl border-2 border-amber-200 focus:border-indigo-400 focus:outline-none text-sm font-bold" />
+        <!-- 배정된 우리 반 전체 학생 자동 명단 선택 영역 -->
+        <div class="bg-indigo-50/70 p-4 rounded-2xl border border-indigo-200 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs sm:text-sm font-bold text-indigo-950">👼 우리 반 전체 별자리 기록판 (학생을 클릭해 기록판 전환):</span>
+            <span id="board-class-summary-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-white text-indigo-700 border border-indigo-200">전체 0명 자동 연동됨</span>
           </div>
+          <div id="board-student-chips" class="flex flex-wrap gap-1.5">
+            <!-- JS 자동 생성 -->
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
           <div>
-            <label for="board-constellation-select" class="block text-xs font-bold text-slate-600 mb-1">✨ 별자리 모양 선택</label>
+            <label for="board-constellation-select" class="block text-xs font-bold text-slate-600 mb-1">✨ 우리 반 공통 별자리 모양 선택</label>
             <select id="board-constellation-select" onchange="updateBoardSettings()" class="w-full px-3.5 py-2 rounded-xl border-2 border-amber-200 focus:border-indigo-400 focus:outline-none text-sm font-bold bg-white">
               <option value="heart">💖 사랑의 하트 별자리</option>
               <option value="dipper">🥄 길잡이 북두칠성 별자리</option>
@@ -541,7 +568,7 @@
                 <option value="15" selected>15개 별 도전</option>
                 <option value="20">20개 별 도전</option>
               </select>
-              <button type="button" onclick="resetConstellationStars()" class="btn-jelly px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold" title="별 도장 초기화">🔄</button>
+              <button type="button" onclick="resetConstellationStars()" class="btn-jelly px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold" title="현재 학생 별 도장 초기화">🔄</button>
             </div>
           </div>
         </div>
@@ -558,7 +585,7 @@
           </div>
           <div class="bg-white/15 backdrop-blur-xs border border-white/25 rounded-2xl px-4 py-2.5 text-center shrink-0">
             <div class="text-[11px] text-amber-200 font-bold">수호천사 이름</div>
-            <div id="board-display-name" class="font-cute text-xl text-white mt-0.5">이름을 입력해 주세요 ✨</div>
+            <div id="board-display-name" class="font-cute text-xl text-white mt-0.5">배정 후 자동 표시 ✨</div>
           </div>
         </div>
 
@@ -769,11 +796,12 @@
       isSpinning: false,
       soundEnabled: true,
       lastLocalWriteAt: 0,
+      sheetPages: [],
       board: {
-        studentName: "",
+        selectedStudentName: "",
         constellation: "heart",
         starCount: 15,
-        completed: []
+        completedByStudent: {}
       },
       detective: {
         subTab: "worksheet",
@@ -790,11 +818,54 @@
       else panel.classList.toggle("hidden");
 
       syncClassSelectUI();
-      $("room-code-input").value = state.roomCode;
-      $("sheet-url-input").value = state.sheetUrl;
+      const rcInput = $("room-code-input");
+      const suInput = $("sheet-url-input");
+      if (rcInput) rcInput.value = state.roomCode;
+      if (suInput) suInput.value = state.sheetUrl;
       if (!panel.classList.contains("hidden")) {
         panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (state.sheetUrl) fetchGoogleSheetPages(false);
       }
+    };
+
+    window.fetchGoogleSheetPages = async function(showFeedback = true) {
+      const inputUrl = ($("sheet-url-input")?.value || state.sheetUrl || "").trim();
+      if (!inputUrl.startsWith("https://script.google.com/")) {
+        if (showFeedback) showToast("먼저 Google Apps Script 웹 앱 URL을 입력해 주세요!", "⚠️");
+        return;
+      }
+      state.sheetUrl = inputUrl;
+      try {
+        const res = await callSheetJsonp({ action: "listRooms", room: state.roomCode });
+        if (res && res.ok && Array.isArray(res.rooms)) {
+          state.sheetPages = res.rooms;
+          renderSheetPagesDropdown();
+          if (showFeedback) {
+            playSoundEffect("pop");
+            showToast(`시트에서 총 ${res.rooms.length}개의 페이지(탭)를 불러왔어요!`, "📑");
+          }
+        }
+      } catch (e) {
+        if (showFeedback) showToast("시트 페이지 목록을 불러오지 못했어요. Code.gs 최신 배포 여부를 확인해 주세요!", "⚠️");
+      }
+    };
+
+    function renderSheetPagesDropdown() {
+      const sel = $("sheet-pages-select");
+      if (!sel) return;
+      const pages = Array.from(new Set([...(state.sheetPages || []), state.roomCode].filter(Boolean)));
+      if (pages.length === 0) {
+        sel.innerHTML = `<option value="">-- 불러온 시트 페이지가 없습니다 --</option>`;
+        return;
+      }
+      sel.innerHTML = pages.map((r) =>
+        `<option value="${escapeHtml(r)}" ${r === state.roomCode ? "selected" : ""}>📄 마니또_${escapeHtml(r)} (${escapeHtml(r)})</option>`
+      ).join("");
+    }
+
+    window.onSelectSheetPage = function(val) {
+      if (!val) return;
+      window.switchClassRoom(val);
     };
 
     function syncClassSelectUI() {
@@ -827,15 +898,19 @@
       state.selectedStudentName = "";
       state.detective.performances = {};
       state.detective.guesses = {};
-      state.board.completed = [];
+      state.board.selectedStudentName = "";
+      state.board.completedByStudent = {};
 
       loadFromLocalStorage();
       if (!state.sheetUrl && prevSheetUrl) state.sheetUrl = prevSheetUrl;
 
       $("room-badge").textContent = `학급 방: ${state.roomCode}`;
-      $("room-code-input").value = state.roomCode;
-      $("sheet-url-input").value = state.sheetUrl;
+      const rcInput = $("room-code-input");
+      const suInput = $("sheet-url-input");
+      if (rcInput) rcInput.value = state.roomCode;
+      if (suInput) suInput.value = state.sheetUrl;
       syncClassSelectUI();
+      renderSheetPagesDropdown();
 
       const ta = $("names-textarea");
       if (ta) ta.value = state.assignments.map((a) => a.angel).join(", ");
@@ -864,6 +939,7 @@
         "  var p = (e && e.parameter) || {}, room = p.room || 'CLASS1', cb = p.callback || '';",
         "  try {",
         "    if (p.action === 'ping') return outputResponse({ ok: true, pong: true, room: room }, cb);",
+        "    if (p.action === 'listRooms') return outputResponse({ ok: true, rooms: getAvailableRooms() }, cb);",
         "    if (p.action) {",
         "      var d = {}; if (p.payload) { try { d = JSON.parse(p.payload); } catch (err) {} }",
         "      d.action = p.action; d.room = room; if (p.angel) d.angel = p.angel;",
@@ -915,6 +991,12 @@
         "  if (!s) { s = ss.insertSheet(name); s.getRange(1, 1, 1, SHEET_HEADERS.length).setValues([SHEET_HEADERS]); }",
         "  else if (s.getLastRow() === 0) { s.getRange(1, 1, 1, SHEET_HEADERS.length).setValues([SHEET_HEADERS]); }",
         "  return s;",
+        "}",
+        "function getAvailableRooms() {",
+        "  var ss = SpreadsheetApp.getActiveSpreadsheet(); if (!ss) return ['CLASS1'];",
+        "  var sheets = ss.getSheets(), rooms = [];",
+        "  for (var i = 0; i < sheets.length; i++) { var n = sheets[i].getName(); if (n.indexOf('마니또_') === 0 && n.substring(4)) rooms.push(n.substring(4)); }",
+        "  return rooms.length > 0 ? rooms : ['CLASS1'];",
         "}",
         "function getRoomData(room) {",
         "  var s = getOrCreateSheet(room), v = s.getDataRange().getValues(), list = [], round = 1, det = null;",
@@ -1090,7 +1172,7 @@
     };
 
     // ---------------------------------------------------------
-    // 3. 토스트 · 확인 모달 · 선생님 비밀번호(6026) 잠금
+    // 3. 토스트 · 확인 모달 · 저장소 & 탭 전환
     // ---------------------------------------------------------
     let toastTimer = null;
     function showToast(msg, icon = "✨") {
@@ -1128,9 +1210,6 @@
       if (await openConfirmModal(title, desc) && typeof onConfirm === "function") await onConfirm();
     }
 
-    // ---------------------------------------------------------
-    // 4. 저장소 & 탭 전환 공통 관리
-    // ---------------------------------------------------------
     function getStorageKey() {
       return `manito_angel_v4_${state.roomCode || "CLASS1"}`;
     }
@@ -1197,7 +1276,7 @@
     };
 
     // ---------------------------------------------------------
-    // 5. 구글 시트 실시간 동기화 (초압축 직렬화 + 학생 폴링 최적화)
+    // 4. 구글 시트 실시간 동기화
     // ---------------------------------------------------------
     function updateSyncStatusBadge(type, text) {
       const badge = $("sync-status-badge");
@@ -1375,6 +1454,7 @@
       } else {
         await syncFromGoogleSheet(true);
       }
+      await fetchGoogleSheetPages(false);
       renderInviteQrCode();
     };
 
@@ -1388,7 +1468,7 @@
     };
 
     // ---------------------------------------------------------
-    // 6. 완전순열(Derangement) 1:1 마니또 배정 & 선생님 관리실
+    // 5. 완전순열(Derangement) 1:1 마니또 배정 & 선생님 관리실
     // ---------------------------------------------------------
     function createDerangement(names) {
       const n = names.length;
@@ -1455,6 +1535,8 @@
       });
       state.selectedStudentName = "";
       state.revealedStudentSet = {};
+      state.board.selectedStudentName = names[0] || "";
+      state.board.completedByStudent = {};
       state.detective.performances = {};
       state.detective.guesses = {};
       state.detective.selectedIdx = 0;
@@ -1499,6 +1581,8 @@
         state.assignments = [];
         state.revealedStudentSet = {};
         state.selectedStudentName = "";
+        state.board.selectedStudentName = "";
+        state.board.completedByStudent = {};
         state.detective.performances = {};
         state.detective.guesses = {};
         const ta = $("names-textarea");
@@ -1609,58 +1693,62 @@
     }
 
     // ---------------------------------------------------------
-    // 7. QR코드 초대 & 링크 복사
+    // 6. QR 초대 코드 & 링크 복사 유틸리티
     // ---------------------------------------------------------
-    function buildStudentInviteUrl() {
-      const currentHref = window.location.href.split("#")[0];
-      const urlObj = new URL(currentHref);
-      urlObj.searchParams.set("mode", "student");
-      urlObj.searchParams.set("room", state.roomCode);
-      if (state.sheetUrl) {
-        urlObj.searchParams.set("sheet", state.sheetUrl);
-      } else if (state.assignments.length > 0 && state.assignments.length <= 28) {
-        const compact = state.assignments.map((a) => `${a.angel}~${a.target}~${a.nickname}~${a.emoji}`).join("|");
-        const b64 = btoa(encodeURIComponent(compact));
-        urlObj.searchParams.set("r", String(state.round));
-        urlObj.searchParams.set("d", b64);
+    function encodeAssignmentsForUrl(list) {
+      try {
+        const raw = list.map((a) => `${a.angel}~${a.target}~${a.nickname}~${a.emoji}`).join("|");
+        return btoa(encodeURIComponent(raw));
+      } catch (e) {
+        return "";
       }
-      return urlObj.toString();
+    }
+
+    function buildStudentInviteUrl() {
+      const base = new URL(window.location.href.split("#")[0]);
+      base.search = "";
+      base.searchParams.set("mode", "student");
+      base.searchParams.set("room", state.roomCode || "CLASS1");
+      base.searchParams.set("r", String(state.round || 1));
+      if (state.sheetUrl) {
+        base.searchParams.set("sheet", state.sheetUrl);
+      } else if (state.assignments.length > 0 && state.assignments.length <= 28) {
+        const encoded = encodeAssignmentsForUrl(state.assignments);
+        if (encoded && encoded.length < 1800) base.searchParams.set("d", encoded);
+      }
+      return base.toString();
     }
 
     function renderInviteQrCode() {
-      const qrBox = $("qr-code-box"), caption = $("qr-caption");
-      if (!qrBox) return;
-      qrBox.innerHTML = "";
-      const isLocalFile = window.location.protocol === "file:";
-      const inviteUrl = buildStudentInviteUrl();
-
-      if (typeof QRCode !== "undefined") {
-        try {
-          new QRCode(qrBox, {
-            text: inviteUrl,
-            width: 172,
-            height: 172,
-            colorDark: "#1E293B",
-            colorLight: "#FFFFFF",
-            correctLevel: QRCode.CorrectLevel.L
-          });
-        } catch (e) {
-          qrBox.innerHTML = `<div class="p-4 text-xs text-slate-500">QR 생성 대기 중</div>`;
-        }
+      const box = $("qr-code-box");
+      const caption = $("qr-caption");
+      if (!box) return;
+      box.innerHTML = "";
+      if (typeof QRCode === "undefined") {
+        box.innerHTML = `<div class="p-6 text-xs text-slate-400">QR 모듈 로딩 중...</div>`;
+        return;
       }
-
+      const url = buildStudentInviteUrl();
+      new QRCode(box, {
+        text: url,
+        width: 170,
+        height: 170,
+        colorDark: "#1E293B",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M
+      });
       if (caption) {
-        if (isLocalFile) {
-          caption.innerHTML = `<span class="text-rose-500 font-bold">현재 파일(file://)로 열려 있어요!</span><br/>웹에 올리거나 구글 시트 연동 시 QR로 바로 접속됩니다.`;
-        } else if (state.sheetUrl) {
-          caption.innerHTML = `<span class="text-emerald-600 font-bold">☁️ [${escapeHtml(state.roomCode)}] 시트 연동 QR 준비 완료!</span><br/>아이들 폰에서 찍으면 바로 뽑기가 시작돼요.`;
-        } else {
-          caption.innerHTML = `학생용 전용 돌림판 QR코드입니다.<br/>여러 기기 연동은 <b>[☁️ 학급·시트 연동]</b>을 권장해요!`;
-        }
+        caption.innerHTML = state.sheetUrl
+          ? `✅ <b>[${escapeHtml(state.roomCode)}]</b> 시트 실시간 연동 QR 준비 완료!`
+          : `📱 이 기기 전용 QR 생성 완료 (다른 기기 연동 시 상단 시트 설정)`;
       }
     }
 
     function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+        return;
+      }
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
@@ -1672,221 +1760,282 @@
     }
 
     window.copyStudentInviteLink = function() {
-      if (state.assignments.length === 0) { showToast("먼저 명단을 입력하고 [마니또 배정하기]를 눌러주세요!", "⚠️"); return; }
-      copyTextFallback(buildStudentInviteUrl());
+      const url = buildStudentInviteUrl();
+      copyTextFallback(url);
       playSoundEffect("pop");
-      showToast("학생용 비밀 돌림판 링크가 복사되었어요!", "🔗");
+      showToast("학생용 돌림판 초대 링크가 복사되었어요! 🔗", "📱");
     };
 
     window.copyTeacherSavepointUrl = function() {
-      const urlObj = new URL(window.location.href.split("#")[0]);
-      urlObj.searchParams.delete("mode");
-      urlObj.searchParams.set("room", state.roomCode);
-      if (state.sheetUrl) urlObj.searchParams.set("sheet", state.sheetUrl);
-      copyTextFallback(urlObj.toString());
+      const url = new URL(window.location.href.split("#")[0]);
+      url.search = "";
+      url.searchParams.set("room", state.roomCode || "CLASS1");
+      if (state.sheetUrl) url.searchParams.set("sheet", state.sheetUrl);
+      copyTextFallback(url.toString());
       playSoundEffect("pop");
-      showToast("선생님 관리실 복구용 북마크 링크가 복사되었어요!", "🔖");
+      showToast("선생님 복구용 북마크 주소가 클립보드에 복사되었어요! 🔖", "☁️");
     };
 
     // ---------------------------------------------------------
-    // 8. 아이들 1칸 수호천사 비밀 돌림판 & 1초 살짝 보기 비밀 보장
+    // 7. VIEW 2: 아이들 비밀 돌림판 & 1초 살짝 보기 + 1인 1회 브라우저 잠금
     // ---------------------------------------------------------
     function getDeviceLockKey() {
-      return `manito_device_locked_${state.roomCode}_r${state.round}`;
+      return `manito_device_lock_${state.roomCode}_r${state.round}`;
     }
 
-    function getDeviceLockedStudent() {
-      try { return localStorage.getItem(getDeviceLockKey()); } catch (e) { return null; }
+    function getDeviceLockedStudentName() {
+      try {
+        return localStorage.getItem(getDeviceLockKey()) || "";
+      } catch (e) {
+        return "";
+      }
     }
 
-    function setDeviceStudentLock(angelName) {
-      try { localStorage.setItem(getDeviceLockKey(), angelName); } catch (e) {}
+    function setDeviceLockedStudentName(name) {
+      try {
+        localStorage.setItem(getDeviceLockKey(), name);
+      } catch (e) {}
     }
 
     function clearDeviceStudentLock() {
-      try { localStorage.removeItem(getDeviceLockKey()); } catch (e) {}
+      try {
+        localStorage.removeItem(getDeviceLockKey());
+      } catch (e) {}
     }
 
-    let secretPeekTimeout = null;
-    function setSecretShieldRevealed(visible, withCountdownBar = false) {
-      const shield = $("secret-shield-box");
-      const peek = $("secret-peek-box");
+    let secretPeekTimer = null;
+
+    function hideSecretTargetOverlay() {
+      if (secretPeekTimer) {
+        clearTimeout(secretPeekTimer);
+        secretPeekTimer = null;
+      }
+      $("secret-shield-box")?.classList.remove("hidden");
+      $("secret-peek-box")?.classList.add("hidden");
       const bar = $("secret-peek-bar");
-      if (!shield || !peek) return;
-      if (visible) {
-        shield.classList.add("hidden");
-        peek.classList.remove("hidden");
-        if (bar) {
-          bar.style.transition = "none";
-          bar.style.width = "100%";
-          if (withCountdownBar) {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                bar.style.transition = "width 1s linear";
-                bar.style.width = "0%";
-              });
-            });
-          }
-        }
-      } else {
-        peek.classList.add("hidden");
-        shield.classList.remove("hidden");
+      if (bar) {
+        bar.style.transition = "none";
+        bar.style.width = "100%";
       }
     }
 
     window.peekSecretTargetForOneSecond = function() {
-      if (secretPeekTimeout) clearTimeout(secretPeekTimeout);
+      const shield = $("secret-shield-box");
+      const peek = $("secret-peek-box");
+      const bar = $("secret-peek-bar");
+      if (!shield || !peek) return;
+
+      if (secretPeekTimer) clearTimeout(secretPeekTimer);
+      shield.classList.add("hidden");
+      peek.classList.remove("hidden");
       playSoundEffect("pop");
-      setSecretShieldRevealed(true, true);
-      secretPeekTimeout = setTimeout(() => {
-        setSecretShieldRevealed(false, false);
+
+      if (bar) {
+        bar.style.transition = "none";
+        bar.style.width = "100%";
+        void bar.offsetWidth;
+        bar.style.transition = "width 1s linear";
+        bar.style.width = "0%";
+      }
+
+      secretPeekTimer = setTimeout(() => {
+        hideSecretTargetOverlay();
       }, 1000);
     };
 
     window.startHoldPeekSecret = function() {
-      if (secretPeekTimeout) clearTimeout(secretPeekTimeout);
+      if (secretPeekTimer) clearTimeout(secretPeekTimer);
+      $("secret-shield-box")?.classList.add("hidden");
+      $("secret-peek-box")?.classList.remove("hidden");
+      const bar = $("secret-peek-bar");
+      if (bar) {
+        bar.style.transition = "none";
+        bar.style.width = "100%";
+      }
       playSoundEffect("pop");
-      setSecretShieldRevealed(true, false);
     };
 
     window.endHoldPeekSecret = function() {
-      if (secretPeekTimeout) clearTimeout(secretPeekTimeout);
-      setSecretShieldRevealed(false, false);
+      hideSecretTargetOverlay();
     };
 
     function renderSpinDropdown() {
-      const select = $("student-select"), spinBtn = $("spin-action-btn"), helper = $("spin-helper-text");
-      if (!select) return;
-      const lockedName = getDeviceLockedStudent();
-      const prevVal = lockedName || state.selectedStudentName;
+      const sel = $("student-select");
+      const btn = $("spin-action-btn");
+      const helper = $("spin-helper-text");
+      if (!sel || !btn || !helper) return;
 
-      select.innerHTML = `<option value="">-- 내 이름을 골라주세요 --</option>`;
-      state.assignments.forEach((item) => {
-        const opt = document.createElement("option");
-        opt.value = item.angel;
-        opt.textContent = item.drawn ? `${item.angel} (✅ 뽑기 완료)` : item.angel;
-        select.appendChild(opt);
-      });
+      const list = state.assignments;
+      const lockedName = getDeviceLockedStudentName();
 
-      if (lockedName) {
-        select.value = lockedName;
-        select.disabled = true;
-        state.selectedStudentName = lockedName;
-      } else {
-        select.disabled = false;
-        if (prevVal && state.assignments.some((a) => a.angel === prevVal)) select.value = prevVal;
-      }
-
-      const selected = state.assignments.find((a) => a.angel === select.value);
-      if (!selected) {
-        spinBtn.disabled = true;
-        helper.textContent = state.assignments.length === 0
-          ? "선생님 관리실에서 먼저 명단을 배정해 주세요 뀽!"
-          : "먼저 위에서 내 이름을 선택해 주세요 뀽!";
-        $("spin-result-card")?.classList.add("hidden");
+      if (list.length === 0) {
+        sel.innerHTML = `<option value="">-- 아직 선생님이 명단을 배정하지 않았어요 --</option>`;
+        sel.disabled = true;
+        btn.disabled = true;
+        helper.textContent = "선생님 관리실에서 먼저 명단을 배정해 주세요 뀽!";
         return;
       }
 
-      if (selected.drawn) {
-        spinBtn.disabled = true;
-        spinBtn.textContent = "✅ 이미 수호천사 뽑기를 완료했어요!";
-        helper.textContent = lockedName
-          ? `이미 [${lockedName}] 이름으로 뽑았기 때문에 다른 친구의 이름을 선택할 수 없습니다.`
-          : "이미 뽑기를 마친 친구예요! 실수로 닫았다면 선생님께 재뽑기 허용을 요청하세요.";
-      } else {
-        spinBtn.disabled = false;
-        spinBtn.textContent = "🎡 수호천사 돌림판 돌리기!";
-        helper.textContent = `${selected.angel} 친구 준비 완료! 버튼을 눌러 돌림판을 돌려보세요 ✨`;
-        $("spin-result-card")?.classList.add("hidden");
+      sel.innerHTML = `<option value="">-- 내 이름을 골라주세요 --</option>` + list.map((a) => {
+        const suffix = a.drawn ? " (뽑기 완료)" : "";
+        return `<option value="${escapeHtml(a.angel)}">${escapeHtml(a.angel)}${suffix}</option>`;
+      }).join("");
+
+      if (lockedName && list.some((a) => a.angel === lockedName)) {
+        state.selectedStudentName = lockedName;
+        sel.value = lockedName;
+        sel.disabled = true;
+        btn.disabled = true;
+        helper.innerHTML = `<span class="text-rose-600 font-bold">🚫 이미 [${escapeHtml(lockedName)}] 이름으로 뽑기를 완료하여 다른 친구의 이름을 선택할 수 없습니다.</span>`;
+        const item = list.find((a) => a.angel === lockedName);
+        if (item) showSecretResultCard(item);
+        return;
       }
+
+      sel.disabled = false;
+      if (state.selectedStudentName && list.some((a) => a.angel === state.selectedStudentName)) {
+        sel.value = state.selectedStudentName;
+      } else {
+        state.selectedStudentName = "";
+        sel.value = "";
+      }
+      window.onSelectStudent(sel.value);
     }
 
-    window.onSelectStudent = function(val) {
-      const lockedName = getDeviceLockedStudent();
-      if (lockedName && val && val !== lockedName) {
-        const select = $("student-select");
-        if (select) select.value = lockedName;
-        playSoundEffect("error");
-        showToast(`이미 [${lockedName}] 이름으로 뽑았습니다! 다른 친구의 이름을 선택할 수 없어요.`, "🚫");
+    window.onSelectStudent = function(name) {
+      state.selectedStudentName = name;
+      const btn = $("spin-action-btn");
+      const helper = $("spin-helper-text");
+      const card = $("spin-result-card");
+      if (!btn || !helper) return;
+
+      hideSecretTargetOverlay();
+      if (!name) {
+        btn.disabled = true;
+        helper.textContent = "먼저 위에서 내 이름을 선택해 주세요 뀽!";
+        if (card) card.classList.add("hidden");
         return;
       }
-      state.selectedStudentName = val;
-      setSecretShieldRevealed(false, false);
-      $("spin-result-card")?.classList.add("hidden");
-      const disc = $("angel-wheel-disc");
-      if (disc) { disc.style.transition = "none"; disc.style.transform = "rotate(0deg)"; }
-      $("wheel-status-label").textContent = val ? `${val} 친구의 수호천사는?` : "두근두근 비밀 마니또!";
-      renderSpinDropdown();
+
+      const item = state.assignments.find((a) => a.angel === name);
+      if (!item) {
+        btn.disabled = true;
+        return;
+      }
+
+      if (item.drawn) {
+        btn.disabled = true;
+        helper.textContent = `✅ ${name} 친구는 이미 뽑기를 완료했어요! 아래에서 1초 살짝 보기로 확인할 수 있어요.`;
+        showSecretResultCard(item);
+      } else {
+        btn.disabled = false;
+        helper.textContent = `✨ ${name} 친구 준비 완료! 돌림판을 힘차게 눌러주세요!`;
+        if (card) card.classList.add("hidden");
+      }
     };
 
+    function showSecretResultCard(item) {
+      const card = $("spin-result-card");
+      if (!card) return;
+      $("res-angel-name").textContent = item.angel;
+      $("res-nickname-emoji").textContent = item.emoji || "👼";
+      $("res-nickname-text").textContent = item.nickname || "작은 병아리";
+      $("res-target-name").textContent = item.target;
+      hideSecretTargetOverlay();
+      card.classList.remove("hidden");
+    }
+
+    let currentWheelAngle = 0;
     window.startAngelWheelSpin = function() {
       if (state.isSpinning) return;
-      const item = state.assignments.find((a) => a.angel === state.selectedStudentName);
-      if (!item || item.drawn) return;
+      const name = state.selectedStudentName;
+      const item = state.assignments.find((a) => a.angel === name);
+      if (!item) {
+        showToast("먼저 내 이름을 선택해 주세요 뀽!", "⚠️");
+        return;
+      }
+      if (item.drawn) {
+        showToast("이미 뽑기를 완료한 친구예요!", "⚠️");
+        return;
+      }
 
       state.isSpinning = true;
-      $("spin-action-btn").disabled = true;
-      $("student-select").disabled = true;
-      setSecretShieldRevealed(false, false);
-      $("spin-result-card")?.classList.add("hidden");
-      $("wheel-status-label").textContent = "빙글빙글~ 비밀 친구 찾는 중! ✨";
-
+      const btn = $("spin-action-btn");
+      const sel = $("student-select");
       const disc = $("angel-wheel-disc");
-      const totalDeg = 360 * 6 + Math.floor(Math.random() * 360);
+      const statusLabel = $("wheel-status-label");
+      if (btn) btn.disabled = true;
+      if (sel) sel.disabled = true;
+      if (statusLabel) statusLabel.textContent = "빙글빙글 마법 회전 중... ✨";
+
+      const extraSpins = 1440 + Math.floor(Math.random() * 360);
+      currentWheelAngle += extraSpins;
       if (disc) {
-        disc.style.transition = "transform 3.4s cubic-bezier(0.15, 0.85, 0.22, 1)";
-        disc.style.transform = `rotate(${totalDeg}deg)`;
+        disc.style.transition = "transform 2.6s cubic-bezier(0.15, 0.85, 0.25, 1)";
+        disc.style.transform = `rotate(${currentWheelAngle}deg)`;
       }
 
       let tickCount = 0;
-      const tickInterval = setInterval(() => {
+      const tickTimer = setInterval(() => {
         tickCount++;
         playSoundEffect("tick");
-        if (tickCount >= 22) clearInterval(tickInterval);
-      }, 135);
+        if (tickCount >= 18) clearInterval(tickTimer);
+      }, 130);
 
       setTimeout(async () => {
-        clearInterval(tickInterval);
+        clearInterval(tickTimer);
         state.isSpinning = false;
         item.drawn = true;
-        setDeviceStudentLock(item.angel);
+        setDeviceLockedStudentName(item.angel);
         saveToLocalStorage();
-
-        $("res-angel-name").textContent = item.angel;
-        $("res-nickname-emoji").textContent = item.emoji;
-        $("res-nickname-text").textContent = item.nickname;
-        $("res-target-name").textContent = item.target;
-        $("wheel-status-label").textContent = "짜잔! 비밀 임명 완료! 💖";
-
-        // 비밀 보장을 위해 처음에는 가려진 상태로 결과 카드 표시
-        setSecretShieldRevealed(false, false);
-        $("spin-result-card")?.classList.remove("hidden");
-
-        playSoundEffect("fanfare");
-        renderSpinDropdown();
         renderHostTable();
-        if (state.sheetUrl) await pushToGoogleSheet("markDrawn", { angel: item.angel });
-      }, 3450);
+
+        if (statusLabel) statusLabel.textContent = "수호천사 매칭 완료! 🎉";
+        playSoundEffect("fanfare");
+        showSecretResultCard(item);
+        renderSpinDropdown();
+
+        if (state.sheetUrl) {
+          await pushToGoogleSheet("markDrawn", { angel: item.angel });
+        }
+      }, 2650);
     };
 
     window.hideResultForNextFriend = function() {
-      if (secretPeekTimeout) clearTimeout(secretPeekTimeout);
-      setSecretShieldRevealed(false, false);
+      hideSecretTargetOverlay();
       $("spin-result-card")?.classList.add("hidden");
-      if (!getDeviceLockedStudent()) {
-        state.selectedStudentName = "";
-        const select = $("student-select");
-        if (select) select.value = "";
-        $("wheel-status-label").textContent = "다음 친구 차례예요! 👼";
-        renderSpinDropdown();
-      }
-      playSoundEffect("pop");
-      showToast("화면이 안전하게 가려졌어요! 다음 친구에게 넘겨주세요 뀽!", "🙈");
+      showToast("화면이 안전하게 가려졌어요! 다른 친구는 본인 기기에서 접속해 주세요 뀽!", "🙈");
     };
 
     // ---------------------------------------------------------
-    // 9. 별자리 활동기록판 & 공통 캔버스/PDF 출력 엔진
+    // 8. VIEW 3: 별자리 활동기록판 & 반 전체 자동 생성 + 공통 캔버스/PDF 출력 엔진
     // ---------------------------------------------------------
+    function getBoardActiveStudentName() {
+      const list = state.assignments;
+      if (list.length === 0) return "";
+      const exists = list.some((a) => a.angel === state.board.selectedStudentName);
+      if (!exists) state.board.selectedStudentName = list[0].angel;
+      return state.board.selectedStudentName;
+    }
+
+    function getStudentCompletedStars(studentName) {
+      if (!studentName) return [];
+      if (!state.board.completedByStudent || typeof state.board.completedByStudent !== "object") {
+        state.board.completedByStudent = {};
+      }
+      if (!Array.isArray(state.board.completedByStudent[studentName])) {
+        state.board.completedByStudent[studentName] = [];
+      }
+      return state.board.completedByStudent[studentName];
+    }
+
+    window.selectBoardStudent = function(studentName) {
+      state.board.selectedStudentName = studentName;
+      saveToLocalStorage();
+      playSoundEffect("pop");
+      renderConstellationBoard();
+    };
+
     function getConstellationCoords(shapeKey, count) {
       const preset = CONSTELLATIONS[shapeKey] || CONSTELLATIONS.heart;
       const base = preset.points;
@@ -1912,20 +2061,47 @@
 
     function renderConstellationBoard() {
       const svg = $("constellation-svg");
+      const chipsEl = $("board-student-chips");
+      const summaryBadge = $("board-class-summary-badge");
       if (!svg) return;
-      const nameInput = $("board-student-name");
+
+      const list = state.assignments;
       const shapeSelect = $("board-constellation-select");
       const countSelect = $("board-star-count");
-      if (nameInput && nameInput.value !== state.board.studentName) nameInput.value = state.board.studentName;
       if (shapeSelect) shapeSelect.value = state.board.constellation;
       if (countSelect) countSelect.value = String(state.board.starCount);
 
       const preset = CONSTELLATIONS[state.board.constellation] || CONSTELLATIONS.heart;
       const count = Number(state.board.starCount) || 15;
       const coords = getConstellationCoords(state.board.constellation, count);
+      const activeStudent = getBoardActiveStudentName();
+      const completedArr = getStudentCompletedStars(activeStudent);
+
+      if (summaryBadge) {
+        summaryBadge.textContent = list.length > 0
+          ? `우리 반 전체 ${list.length}명 자동 생성됨`
+          : "선생님 관리실에서 먼저 배정해 주세요";
+      }
+
+      if (chipsEl) {
+        if (list.length === 0) {
+          chipsEl.innerHTML = `<span class="text-xs text-slate-500">아직 마니또 배정 명단이 없습니다. [👩‍🏫 선생님 관리실]에서 명단을 입력하고 배정해 주세요 뀽!</span>`;
+        } else {
+          chipsEl.innerHTML = list.map((a, idx) => {
+            const doneCnt = getStudentCompletedStars(a.angel).filter((i) => i < count).length;
+            const isSel = a.angel === activeStudent;
+            return `<button type="button" onclick="selectBoardStudent('${escapeJsArg(a.angel)}')" class="btn-jelly px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${isSel ? "bg-indigo-600 text-white shadow-xs" : "bg-white text-slate-700 border border-indigo-200 hover:bg-indigo-100"}">
+              <span>${idx + 1}. ${escapeHtml(a.angel)}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isSel ? "bg-amber-300 text-indigo-950" : "bg-amber-100 text-amber-800"}">⭐${doneCnt}/${count}</span>
+            </button>`;
+          }).join("");
+        }
+      }
 
       $("board-card-title").textContent = `${preset.name} 활동기록판`;
-      $("board-display-name").textContent = state.board.studentName.trim() || "이름을 입력해 주세요 ✨";
+      $("board-display-name").textContent = activeStudent
+        ? `${state.roomCode} · ${activeStudent}`
+        : "배정 후 자동 생성 ✨";
 
       let html = "";
       for (let i = 0; i < 28; i++) {
@@ -1940,12 +2116,12 @@
         if (!preset.closed && nextIdx === 0) break;
         const [x1, y1] = coords[i];
         const [x2, y2] = coords[nextIdx];
-        const bothDone = state.board.completed.includes(i) && state.board.completed.includes(nextIdx);
+        const bothDone = completedArr.includes(i) && completedArr.includes(nextIdx);
         html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${bothDone ? "#FDE047" : "#818CF8"}" stroke-width="${bothDone ? 4 : 2.2}" stroke-dasharray="${bothDone ? "none" : "6 6"}" opacity="${bothDone ? 0.95 : 0.45}"/>`;
       }
 
       coords.forEach(([cx, cy], idx) => {
-        const done = state.board.completed.includes(idx);
+        const done = completedArr.includes(idx);
         const starPoints = buildStarPolygonPoints(cx, cy, done ? 20 : 16, done ? 9 : 7.5);
         html += `
           <g class="star-node" onclick="toggleConstellationStar(${idx})">
@@ -1956,8 +2132,10 @@
       });
 
       svg.innerHTML = html;
-      const doneCount = state.board.completed.filter((i) => i < count).length;
-      $("board-progress-text").textContent = `✨ 현재 모은 황금 별: ${doneCount} / ${count}개`;
+      const doneCount = completedArr.filter((i) => i < count).length;
+      $("board-progress-text").textContent = activeStudent
+        ? `✨ [${activeStudent}] 친구가 모은 황금 별: ${doneCount} / ${count}개`
+        : "✨ 선생님 관리실에서 명단을 배정하면 반 전체 기록판이 자동으로 열립니다!";
     }
 
     function buildStarPolygonPoints(cx, cy, outerR, innerR) {
@@ -1971,12 +2149,18 @@
     }
 
     window.toggleConstellationStar = function(idx) {
-      const pos = state.board.completed.indexOf(idx);
+      const activeStudent = getBoardActiveStudentName();
+      if (!activeStudent) {
+        showToast("먼저 선생님 관리실에서 우리 반 명단을 배정해 주세요 뀽!", "⚠️");
+        return;
+      }
+      const completedArr = getStudentCompletedStars(activeStudent);
+      const pos = completedArr.indexOf(idx);
       if (pos >= 0) {
-        state.board.completed.splice(pos, 1);
+        completedArr.splice(pos, 1);
         playSoundEffect("pop");
       } else {
-        state.board.completed.push(idx);
+        completedArr.push(idx);
         playSoundEffect("star");
       }
       saveToLocalStorage();
@@ -1984,7 +2168,6 @@
     };
 
     window.updateBoardSettings = function() {
-      state.board.studentName = $("board-student-name")?.value || "";
       state.board.constellation = $("board-constellation-select")?.value || "heart";
       state.board.starCount = Number($("board-star-count")?.value || 15);
       saveToLocalStorage();
@@ -1992,11 +2175,13 @@
     };
 
     window.resetConstellationStars = function() {
-      runWithConfirm("별자리 도장을 모두 초기화할까요?", "채워진 황금 별 표시가 모두 처음 상태로 돌아갑니다.", () => {
-        state.board.completed = [];
+      const activeStudent = getBoardActiveStudentName();
+      if (!activeStudent) return;
+      runWithConfirm(`[${activeStudent}] 친구의 별자리 도장을 초기화할까요?`, "채워진 황금 별 표시가 모두 처음 상태로 돌아갑니다.", () => {
+        state.board.completedByStudent[activeStudent] = [];
         saveToLocalStorage();
         renderConstellationBoard();
-        showToast("별자리 도장이 초기화되었어요!", "🔄");
+        showToast(`${activeStudent} 친구의 별자리 도장이 초기화되었어요!`, "🔄");
       });
     };
 
@@ -2052,21 +2237,28 @@
       const pageH = pdf.internal.pageSize.getHeight();
 
       canvases.forEach((cv, idx) => {
-        if (idx > 0) pdf.addPage("a4", orientation);
-        pdf.addImage(cv.toDataURL("image/png"), "PNG", 0, 0, pageW, pageH, undefined, "FAST");
+        if (idx > 0) pdf.addPage();
+        pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, pageW, pageH);
       });
 
       const blob = pdf.output("blob");
       const blobUrl = URL.createObjectURL(blob);
-      const banner = $(bannerId), dlLink = $(dlLinkId), openLink = $(openLinkId);
+      const dlLink = $(dlLinkId), openLink = $(openLinkId), banner = $(bannerId);
       if (dlLink) { dlLink.href = blobUrl; dlLink.download = fileName; }
-      if (openLink) openLink.href = blobUrl;
-      if (banner) banner.classList.remove("hidden");
+      if (openLink) { openLink.href = blobUrl; }
+      if (banner) { banner.classList.remove("hidden"); }
 
-      try { pdf.save(fileName); } catch (e) {}
+      try {
+        const tempA = document.createElement("a");
+        tempA.href = blobUrl;
+        tempA.download = fileName;
+        document.body.appendChild(tempA);
+        tempA.click();
+        tempA.remove();
+      } catch (e) {}
     }
 
-    function renderConstellationToExportCanvas() {
+    function renderConstellationToExportCanvas(studentNameOverride = "") {
       const W = 1600, H = 1131;
       const canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = H;
@@ -2086,7 +2278,9 @@
 
       const preset = CONSTELLATIONS[state.board.constellation] || CONSTELLATIONS.heart;
       const count = Number(state.board.starCount) || 15;
-      const studentLabel = state.board.studentName.trim() || "우리 반 수호천사";
+      const targetStudent = studentNameOverride || getBoardActiveStudentName();
+      const completedArr = getStudentCompletedStars(targetStudent);
+      const studentLabel = targetStudent ? `${state.roomCode} · ${targetStudent}` : "우리 반 수호천사";
 
       setCanvasText(ctx, "#FDE047", "bold 24px 'Pretendard', sans-serif", "left");
       ctx.fillText("✨ 수호천사 뀽이와 함께하는 비밀 미션", 84, 108);
@@ -2111,7 +2305,7 @@
         const nextIdx = (i + 1) % coords.length;
         if (!preset.closed && nextIdx === 0) break;
         const [x1, y1] = coords[i], [x2, y2] = coords[nextIdx];
-        const bothDone = state.board.completed.includes(i) && state.board.completed.includes(nextIdx);
+        const bothDone = completedArr.includes(i) && completedArr.includes(nextIdx);
         ctx.beginPath();
         ctx.moveTo(x1 * scaleX + offsetX, y1 * scaleY + offsetY);
         ctx.lineTo(x2 * scaleX + offsetX, y2 * scaleY + offsetY);
@@ -2124,7 +2318,7 @@
 
       coords.forEach(([rawX, rawY], idx) => {
         const cx = rawX * scaleX + offsetX, cy = rawY * scaleY + offsetY;
-        const done = state.board.completed.includes(idx);
+        const done = completedArr.includes(idx);
         const outerR = done ? 38 : 30, innerR = done ? 17 : 13;
         ctx.beginPath();
         for (let i = 0; i < 10; i++) {
@@ -2143,7 +2337,7 @@
         ctx.fillText(String(idx + 1), cx, cy + 7);
       });
 
-      const doneCount = state.board.completed.filter((i) => i < count).length;
+      const doneCount = completedArr.filter((i) => i < count).length;
       setCanvasText(ctx, "#FDE047", "bold 28px 'Pretendard', sans-serif", "left");
       ctx.fillText(`✨ 모은 황금 별: ${doneCount} / ${count}개`, 84, H - 76);
       setCanvasText(ctx, "#C7D2FE", "22px 'Pretendard', sans-serif", "right");
@@ -2151,33 +2345,45 @@
       return canvas;
     }
 
-    window.downloadConstellationPDF = async function() {
-      const btn = $("download-pdf-btn"), label = $("pdf-btn-label");
+    window.downloadConstellationPDF = async function(exportAllClass = false) {
+      if (state.assignments.length === 0) {
+        showToast("먼저 선생님 관리실에서 우리 반 명단을 배정해 주세요 뀽!", "⚠️");
+        return;
+      }
+      const btn = $(exportAllClass ? "download-all-pdf-btn" : "download-pdf-btn");
+      const label = $(exportAllClass ? "pdf-all-btn-label" : "pdf-btn-label");
+      const prevText = label ? label.textContent : "";
       if (btn) btn.disabled = true;
-      if (label) label.textContent = "PDF 파일 생성 중...";
+      if (label) label.textContent = "PDF 생성 중...";
       try {
-        const canvas = renderConstellationToExportCanvas();
-        const safeName = (state.board.studentName.trim() || "우리반").replace(/[^a-zA-Z0-9가-힣_-]/g, "_");
+        const canvases = exportAllClass
+          ? state.assignments.map((a) => renderConstellationToExportCanvas(a.angel))
+          : [renderConstellationToExportCanvas(getBoardActiveStudentName())];
+        const safeTag = exportAllClass
+          ? `${state.roomCode}_전체_${state.assignments.length}명`
+          : (getBoardActiveStudentName() || "우리반").replace(/[^a-zA-Z0-9가-힣_-]/g, "_");
         await exportCanvasesToPdf({
-          canvases: [canvas],
+          canvases,
           orientation: "landscape",
-          fileName: `수호천사_별자리_활동기록판_${safeName}.pdf`,
+          fileName: `수호천사_별자리_활동기록판_${safeTag}.pdf`,
           bannerId: "pdf-download-ready-banner",
           dlLinkId: "pdf-manual-download-link",
           openLinkId: "pdf-manual-open-link"
         });
         playSoundEffect("fanfare");
-        showToast("별자리 활동기록판 PDF 파일이 생성되었어요! 📥", "🎉");
+        showToast(exportAllClass
+          ? `우리 반 전체 ${state.assignments.length}명의 별자리 기록판 PDF가 생성되었어요! 📚`
+          : "별자리 활동기록판 PDF 파일이 생성되었어요! 📥", "🎉");
       } catch (e) {
         showToast("PDF 생성 중 오류가 발생했어요.", "⚠️");
       } finally {
         if (btn) btn.disabled = false;
-        if (label) label.textContent = "활동기록판 PDF 파일 저장";
+        if (label) label.textContent = prevText;
       }
     };
 
     // ---------------------------------------------------------
-    // 10. VIEW 4: 마니또 탐정 게임 (단일 소스 학습지 · 채점 · 승자)
+    // 9. VIEW 4: 마니또 탐정 게임 (단일 소스 학습지 · 채점 · 승자)
     // ---------------------------------------------------------
     window.launchDetectiveGameFromManito = function() {
       if (state.assignments.length === 0) {
@@ -2728,7 +2934,7 @@
     };
 
     // ---------------------------------------------------------
-    // 11. 초기 부팅 & URL 파라미터 파싱 & 실시간 동기화 시작
+    // 10. 초기 부팅 & URL 파라미터 파싱 & 실시간 동기화 시작
     // ---------------------------------------------------------
     function renderAllViews() {
       renderHostTable();
@@ -2755,7 +2961,7 @@
           const decoded = decodeURIComponent(atob(dParam));
           const list = decoded.split("|").filter(Boolean).map((row) => {
             const [angel, target, nickname, emoji] = row.split("~");
-            return { angel: angel || "", target: target || "", nickname: nickname || "다정한 천사", emoji: emoji || "👼", drawn: false };
+            return { angel: angel || "", target: target || "", nickname: nickname || "작은 병아리", emoji: emoji || "🐥", drawn: false };
           });
           if (list.length > 0) {
             state.assignments = list;
@@ -2766,6 +2972,7 @@
 
       $("room-badge").textContent = `학급 방: ${state.roomCode}`;
       syncClassSelectUI();
+      renderSheetPagesDropdown();
       const ta = $("names-textarea");
       if (ta && state.assignments.length > 0) {
         ta.value = state.assignments.map((a) => a.angel).join(", ");
@@ -2794,6 +3001,7 @@
       if (state.sheetUrl) {
         updateSyncStatusBadge("connected", "🟢 구글 시트 실시간 연결됨");
         await syncFromGoogleSheet(false);
+        await fetchGoogleSheetPages(false);
         setInterval(() => {
           if (state.sheetUrl && !state.isSpinning && !state.isStudentLockedMode) {
             syncFromGoogleSheet(false);
